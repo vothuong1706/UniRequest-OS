@@ -81,7 +81,7 @@ Hệ thống được nhóm chia thành **3 tầng rõ ràng**:
 
 ![Sơ đồ kiến trúc 3 tầng của UniRequest-OS](docs/images/architecture-animated.svg)
 
-> Xem thêm: [Hướng dẫn đọc tài liệu](docs/README.md) · [Hồ sơ dự thi OLP PMNM 2026](docs/du-thi/README.md) · [Quá trình nghiên cứu & kiểm thử 7 bước SDLC](docs/research/README.md) · [Thiết kế kiến trúc & Cơ sở dữ liệu](docs/architecture.md) · [Bộ sơ đồ UML 2.x](docs/uml.md) · [Hướng dẫn vận hành & kết quả kiểm thử](docs/operations.md) · [Hỏi - Đáp kỹ thuật](docs/hoi-dap-hoi-dong.md).
+> Xem thêm: [Báo cáo hoàn thiện NAU_OverFlow (.docx)](docs/du-thi/NAU_OverFlow_Bao_Cao_Hoan_Thien.docx) · [Hướng dẫn đọc tài liệu](docs/README.md) · [Hồ sơ dự thi OLP PMNM 2026](docs/du-thi/README.md) · [Quá trình nghiên cứu & kiểm thử 7 bước SDLC](docs/research/README.md) · [Thiết kế kiến trúc & Cơ sở dữ liệu](docs/architecture.md) · [Bộ sơ đồ UML 2.x](docs/uml.md) · [Hướng dẫn vận hành & kết quả kiểm thử](docs/operations.md) · [Hỏi - Đáp kỹ thuật](docs/hoi-dap-hoi-dong.md).
 
 | Nhóm chức năng | Công nghệ sử dụng | Giấy phép OSI | Vai trò trong dự án |
 | :--- | :--- | :---: | :--- |

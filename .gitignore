@@ -40,6 +40,7 @@ docs/*.md
 !docs/images/README.md
 BAOCAO/
 *.docx
+!docs/du-thi/NAU_OverFlow_Bao_Cao_Hoan_Thien.docx
 /images/
 /agency-agents/
 .agents/
