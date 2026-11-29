@@ -6,7 +6,10 @@
 
 # UniRequest-OS: Nền tảng Quản lý Yêu cầu Đại học (Student Request Management)
 
-> Đồ án nghiên cứu và xây dựng nền tảng tiếp nhận, phân loại tự động và xử lý yêu cầu sinh viên tập trung cho trường đại học trên nền tảng phần mềm nguồn mở.
+> Đồ án dự thi **Olympic Tin học Sinh viên Việt Nam 2026 - Khối Phần mềm Nguồn mở (OLP PMNM 2026)** của đội **NAU_OverFlow** (*Trường Đại học Nghệ An - Khoa Công nghệ Thông tin*): nền tảng tiếp nhận, phân loại tự động và xử lý yêu cầu sinh viên tập trung theo mô hình **DX-OS Open-Core** (`v1.0.0`).
+>
+> **Thành viên thực hiện:** Nguyễn Đại Thắng · Nguyễn Bá Bổng · Đoàn Văn Lộc | **GVHD:** TS. Nguyễn Văn Dũng
+> **Báo cáo hoàn thiện vòng Chung kết:** [`docs/du-thi/NAU_OverFlow_Bao_Cao_Hoan_Thien.docx`](docs/du-thi/NAU_OverFlow_Bao_Cao_Hoan_Thien.docx)
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![OLP PMNM 2026](https://img.shields.io/badge/OLP_PMNM_2026-DX--OS_Open--Core-orange.svg)](https://olp.vn)
@@ -28,15 +31,15 @@ Nhóm xây dựng **UniRequest-OS: Nền tảng Quản lý Yêu cầu Đại h�
 
 | Ai dùng? (Nhóm người dùng) | Dùng cái gì? (Phân hệ trên hệ thống) | Dùng như thế nào? (Thao tác thực tế) |
 | :--- | :--- | :--- |
-| **Sinh viên** (`sinhvien`) | **Cổng Sinh viên & Trợ lý AI** (`React 19 PWA` trên máy tính và điện thoại) | Đăng nhập SSO → Chọn **Loại yêu cầu** để hệ thống tự điền & khóa đúng Phòng ban tiếp nhận (chống gửi nhầm ban) → Đính kèm file minh chứng (kiểm tra chữ ký thật `Magic Bytes` trong RAM trước khi lưu MinIO) → Hỏi **Trợ lý AI `[I]`** để tra thủ tục hoặc thống kê đơn theo từng Phòng ban → Trao đổi bình luận 2 chiều (chỉ mở sau khi đơn được `APPROVED` để chống spam) & in phiếu xác nhận. |
-| **Cán bộ / Giảng viên** (`canbo`, `giangvien`) | **Cổng Điều hành Phòng ban** (`CTSV`, `KETOAN`, `Phòng Quản trị Thiết bị`...) | Nhận thông báo trực tiếp qua Socket.IO, Web Push VAPID và **Gmail SMTP** (khi đơn quá hạn SLA) → Quản lý hàng đợi gọn 1 dòng, lọc/gom hồ sơ theo **Lớp / Nhóm người gửi** (`K11A1`, `k11A2`... đồng bộ động từ Keycloak) → Hỏi **Trợ lý AI v3.0** rà soát số sinh viên gửi, quá hạn SLA và thống kê loại yêu cầu → Phê duyệt/từ chối kèm chuỗi lịch sử `SHA-256`. |
-| **Quản trị viên & Nhà trường** (`admin`) | **Keycloak Console, Kestra UI & Bảng thống kê `[D]`** | Thêm/sửa cây phòng ban & lớp trên Keycloak (Portal tự đồng bộ không cần sửa code), giám sát 3 quy trình Kestra (`unirequest.dxos`), xem thống kê 7 ngày (`+07:00`), tải báo cáo CSV trên MinIO và nhận **Email tổng hợp cuối ngày (17:30)** qua Gmail SMTP. |
+| **Sinh viên** (`sinhvien`) | **Cổng Sinh viên & Trợ lý AI** (`React 19 PWA` trên máy tính và điện thoại) | Đăng nhập SSO (`PKCE S256`) -> Chọn **Loại yêu cầu** để hệ thống tự điền & khóa đúng Phòng ban tiếp nhận (chống gửi nhầm ban) -> Đính kèm file minh chứng (kiểm tra chữ ký thật `Magic Bytes` trong RAM trước khi lưu MinIO Private) -> Hỏi **Trợ lý AI v3.0** tra thủ tục/thống kê đơn cá nhân -> Trao đổi bình luận 2 chiều (chỉ mở khi đơn đã `APPROVED` chống spam) & in phiếu xác nhận. |
+| **Cán bộ / Giảng viên** (`canbo`, `giangvien`) | **Cổng Điều hành Phòng ban** (`CTSV`, `KETOAN`, `Phòng Quản trị Thiết bị`...) | Nhận thông báo trực tiếp qua Socket.IO, Web Push VAPID và **Gmail SMTP** (cảnh báo đơn quá hạn SLA & **báo cáo cuối ngày riêng của Ban** không lộ dữ liệu Ban khác) -> Quản lý hàng đợi gọn 1 dòng, lọc/gom hồ sơ theo **Lớp / Nhóm người gửi** (`K11A1`, `k11A2`... đồng bộ từ Keycloak) -> Hỏi **Trợ lý AI v3.0** thống kê lớp/quá hạn SLA -> Phê duyệt/từ chối kèm chuỗi `SHA-256`. |
+| **Quản trị viên & Nhà trường** (`admin`) | **Keycloak Console, Kestra UI & Bảng thống kê `[D]`** | Thêm/sửa cây phòng ban, lớp & email cán bộ trên Keycloak (Portal tự đồng bộ không cần sửa code), giám sát 3 quy trình Kestra (`unirequest.dxos`), xem thống kê 7 ngày (`+07:00`), tải báo cáo CSV trên MinIO và nhận **Email tổng hợp toàn trường cuối ngày (17:30)** qua Gmail SMTP. |
 
 ---
 
 ## 2. Hướng dẫn chạy nhanh (Quick Start)
 
-- **Yêu cầu môi trường:** Docker Engine `24.0+`, Docker Compose `v2.20+`, GNU Make `4.0+`, RAM `>= 4 GB` *(khuyến nghị `6 GB`; mức tiêu thụ đo thực tế bằng `docker stats` sau tối ưu đạt `~2.17 GiB` trên 8 container, giảm từ `3.28 GiB`)*.
+- **Yêu cầu môi trường:** Docker Engine `24.0+`, Docker Compose `v2.20+`, GNU Make `4.0+`, RAM `>= 4 GB` *(khuyến nghị `6 GB`; mức tiêu thụ đo thực tế bằng `docker stats` đạt `~2.36 GiB` trên 8 container đã gồm tối ưu JVM Kestra `-Xmx1024m -XX:+UseG1GC`)*.
 
 ```bash
 git clone https://github.com/vothuong1706/UniRequest-OS.git
@@ -46,6 +49,10 @@ make build
 # Đợi các dịch vụ Keycloak, Kong và Kestra khởi tạo xong cấu hình, sau đó chạy kiểm thử:
 make unit-test && make test
 ```
+
+- **Tùy chọn bật Trợ lý AI cục bộ (Ollama) & Gmail SMTP (Kestra):**
+  - **Ollama (tùy chọn):** Cài Ollama và chạy `ollama pull qwen2.5:3b` trên máy chủ (mặc định kết nối `OLLAMA_URL=http://host.docker.internal:11434`). Nếu máy chấm thi không có GPU/không bật Ollama, hệ thống tự động chuyển sang bộ xử lý tiếng Việt giữ dấu nội bộ (`< 5ms`), không lỗi.
+  - **Gmail SMTP (tùy chọn):** Điền `SMTP_USER`, `SMTP_PASS` (Google App Password 16 ký tự) và `SMTP_ALERT_TO` trong `.env` rồi chạy `docker compose up -d backend`. Khi để trống `SMTP_PASS`, hệ thống tự bỏ qua gửi mail an toàn (`skipped: true`) để chạy offline hoàn toàn.
 
 > Trên Windows WSL2, có thể chạy trực tiếp tệp [`scripts/windows/Start_UniRequest.bat`](scripts/windows/Start_UniRequest.bat). Khi cần mở đường dẫn HTTPS công khai để dùng thử trên điện thoại, chạy `bash scripts/internet-demo.sh`.
 
@@ -87,8 +94,8 @@ Hệ thống được nhóm chia thành **3 tầng rõ ràng**:
 | :--- | :--- | :---: | :--- |
 | Đăng nhập & Phân nhóm `[H]` | **Keycloak** `26.0` | `Apache-2.0` | Xác thực OIDC PKCE `S256`, cấp token JWT `RS256`, quản lý cây Group phòng ban |
 | Cổng API & Reverse Proxy | **Kong OSS** `3.7.1` + Nginx + Caddy | `Apache-2.0`, `BSD` | Chuyển tiếp `/api`, `/auth`, Socket.IO, giới hạn tần suất gọi API & hỗ trợ HTTPS |
-| Điều phối quy trình `[P]` | **Kestra OSS** `v2.0.11` (`unirequest.dxos`) + **Nodemailer** | **`Apache-2.0`**, `MIT-0` | Chạy 3 quy trình YAML: tiếp nhận đơn mới, quét cảnh báo quá hạn SLA (chuông Web + Gmail SMTP) và báo cáo CSV cuối ngày kèm Email |
-| Cơ sở dữ liệu `[D]` | **PostgreSQL** `16-alpine` | `PostgreSQL` | Lưu 7 bảng nghiệp vụ, cột `sender_group` đồng bộ lớp từ Keycloak, xóa đơn độc lập 2 phía và nối mã băm `SHA-256` cho lịch sử xử lý |
+| Điều phối quy trình `[P]` | **Kestra OSS** `v2.0.11` (`unirequest.dxos`) + **Nodemailer** | **`Apache-2.0`**, `MIT-0` | Chạy 3 quy trình YAML: tiếp nhận đơn mới, quét cảnh báo quá hạn SLA (chuông Web + Gmail SMTP) và báo cáo CSV cuối ngày kèm **Gmail 2 cấp** (riêng từng Ban + Ban Giám hiệu) |
+| Cơ sở dữ liệu `[D]` | **PostgreSQL** `16-alpine` | `PostgreSQL` | Lưu 7 bảng nghiệp vụ (13 SQL migrations `01..13`), cột `sender_group` đồng bộ lớp từ Keycloak, xóa đơn độc lập 2 phía và nối mã băm `SHA-256` cho lịch sử xử lý |
 | Lưu trữ file `[D]` | **MinIO S3** (`pgsty/silo:RELEASE.2026-11-12T00-00-00Z`) | `AGPL-3.0-or-later` | Lưu trữ file minh chứng ở bucket Private kèm chữ ký HMAC ngắn hạn *(chạy container tách biệt qua S3 HTTP nên không xung đột `Apache-2.0`)* |
 | Trợ lý AI `[I]` | **Ollama** (`qwen2.5:3b` Enum Router) + Hybrid Catalog | `MIT` | Trang **Trợ lý AI v3.0** tra cứu hồ sơ & hướng dẫn thủ tục theo RBAC, phản hồi `~352ms`, cấu hình ngoài [`config/ai/assistant-config.json`](config/ai/assistant-config.json) |
 | Giao diện & Máy chủ API | **React 19 PWA**, Node.js `20`, Express | `MIT` | Giao diện Sáng/Tối, hỗ trợ cài đặt PWA, cập nhật trực tiếp qua Socket.IO & Web Push VAPID |
@@ -107,11 +114,11 @@ Hệ thống được nhóm chia thành **3 tầng rõ ràng**:
 ## 4. Các chức năng chính & Luồng xử lý yêu cầu
 
 - **`[H]` Quản lý người dùng & tương tác:** Đăng nhập tập trung qua Keycloak SSO; tự động trích xuất nhãn Lớp/Nhóm người gửi (`sender_group`: `K11A1`, `k11A2`...) từ Keycloak; bảng `Quản lý & Phê duyệt` cắt gọn 1 dòng + `...` hỗ trợ gom nhóm theo Lớp/Ban; mục **Trao đổi** chỉ mở khi đơn đã `APPROVED` để chống spam; thông báo realtime qua Socket.IO, Web Push VAPID và **Gmail SMTP** (tự lấy email cán bộ theo Ban từ Keycloak, tự bỏ qua an toàn khi chạy offline).
-- **`[P]` Định tuyến phòng ban động & quy trình tự động:** Form tạo yêu cầu chọn **Loại yêu cầu** trước để tự động điền & khóa đúng Phòng ban (`CATEGORY_DEPARTMENT_MISMATCH` ở Backend); đồng bộ cây phòng ban động từ Keycloak (`/api/departments`), xóa đơn độc lập 2 phía (`hidden_by_sender` / `hidden_by_receiver`); 3 quy trình Kestra giám sát SLA (chống lặp 6h + gửi Gmail) và xuất báo cáo CSV cuối ngày kèm Email tổng hợp.
+- **`[P]` Định tuyến phòng ban động & quy trình tự động:** Form tạo yêu cầu chọn **Loại yêu cầu** trước để tự động điền & khóa đúng Phòng ban (`CATEGORY_DEPARTMENT_MISMATCH` ở Backend); đồng bộ cây phòng ban động từ Keycloak (`/api/departments`), xóa đơn độc lập 2 phía (`hidden_by_sender` / `hidden_by_receiver`); 3 quy trình Kestra giám sát SLA (chống lặp 6h + gửi Gmail) và xuất báo cáo CSV cuối ngày kèm **Email 2 cấp chuẩn Zero-Trust** (Tầng 1 gửi riêng số liệu & top 5 đơn tồn cho từng Phòng ban qua email thật trên Keycloak; Tầng 2 gửi tổng hợp toàn trường về Ban Giám hiệu).
 - **`[D]` Bảo vệ dữ liệu & thống kê báo cáo:** Lưu lịch sử xử lý kèm mã băm `SHA-256` nối tiếp (`prev_hash -> entry_hash`) trong bảng `request_audit_logs`; kiểm tra định dạng file thật (`Magic Bytes`) trong RAM trước khi lưu MinIO Private + chữ ký HMAC ngắn hạn; bảng thống kê 7 ngày và báo cáo CSV cuối ngày.
 - **`[I]` Trợ lý AI v3.0 (`POST /api/ai/assistant`) & Phân tuyến tiếng Việt:** Kiến trúc **Ultra-Lean JSON-Schema Enum Router** trên `Ollama qwen2.5:3b` (`~352ms`/lượt, `34/34` Live Eval PASS) kết hợp **Hybrid Catalog** từ dữ liệu thật (`request_categories` + 5 Phòng ban Keycloak), đọc toàn bộ cấu hình prompt/danh mục từ [`config/ai/assistant-config.json`](config/ai/assistant-config.json), tự động phân nhóm theo Lớp người gửi (với Cán bộ) hoặc Phòng ban tiếp nhận (với Sinh viên), chống Prompt Injection, chống lộ thông tin hạ tầng và có bộ dự phòng chính xác 100% khi không bật Ollama.
 
-**Luồng xử lý một yêu cầu:** Sinh viên nhập nội dung đơn (có AI `[I]` hỗ trợ gợi ý phòng ban & danh mục) → Cổng Kong kiểm tra giới hạn truy cập (Rate-Limit), chặn tuyến nội bộ `/api/internal/*` và gắn mã truy vết `X-Correlation-ID` → Express Backend (`auth-middleware.ts`) xác minh chữ ký JWT `RS256` từ JWKS của Keycloak, kiểm tra dữ liệu đầu vào và lưu PostgreSQL kèm mã băm `SHA-256` → Kestra ghi nhận quy trình và theo dõi hạn xử lý SLA → Cán bộ thuộc phòng ban tương ứng nhận thông báo trực tiếp và phê duyệt/từ chối → Trạng thái đơn cập nhật ngay trên màn hình của sinh viên.
+**Luồng xử lý một yêu cầu:** Sinh viên hỏi **Trợ lý AI v3.0** (nếu cần) rồi chọn **Loại yêu cầu** (tự động khóa đúng Phòng ban) và đính kèm minh chứng (kiểm tra `Magic Bytes` trong RAM) -> Cổng Kong kiểm tra Rate-Limit (`120 req/phút`), chặn tuyến nội bộ `/api/internal/*` (`403`) và gắn `X-Correlation-ID` -> Express Backend (`auth-middleware.ts`) xác minh chữ ký JWT `RS256` từ Keycloak, tự trích nhãn lớp `sender_group` và lưu PostgreSQL kèm mã băm `SHA-256` -> Kestra tiếp nhận sự kiện vòng đời (`fetch` timeout 3s), giám sát quá hạn SLA (Socket.IO + Web Push + Gmail) và gửi báo cáo cuối ngày 2 cấp -> Cán bộ đúng phòng ban phê duyệt/từ chối -> Trạng thái cập nhật tức thì cho sinh viên và mở mục **Trao đổi** khi đơn đã `APPROVED`.
 
 ---
 
@@ -144,7 +151,7 @@ Toàn bộ ảnh dưới đây được nhóm chụp trực tiếp khi chạy h�
 
 ## Giấy phép nguồn mở, Minh bạch AI & Lịch sử phiên bản
 
-- **Cuộc thi:** Sản phẩm dự thi **Olympic Tin học Sinh viên Việt Nam 2026 - Khối Phần mềm Nguồn mở (OLP PMNM 2026)**.
+- **Đội dự thi:** **NAU_OverFlow** (Nguyễn Đại Thắng, Nguyễn Bá Bổng, Đoàn Văn Lộc - GVHD: TS. Nguyễn Văn Dũng, Khoa CNTT, Trường Đại học Nghệ An) - **Olympic Tin học Sinh viên Việt Nam 2026 - Khối Phần mềm Nguồn mở (OLP PMNM 2026)**.
 - **Giấy phép & Quản trị OSS:** Phát hành theo giấy phép **[Apache License 2.0](LICENSE)** kèm **[`NOTICE`](NOTICE)**, **[`CHANGELOG.md`](CHANGELOG.md)**, **[`CONTRIBUTING.md`](CONTRIBUTING.md)** và **[`SECURITY.md`](SECURITY.md)**; toàn bộ 115 tệp `.ts/.tsx` có header `SPDX-License-Identifier: Apache-2.0`.
 - **Tính độc lập của mã nguồn & Minh bạch sử dụng AI:** Toàn bộ mã nguồn ứng dụng, cơ chế đồng bộ phòng ban & lớp từ Keycloak, Trợ lý AI v3.0, tích hợp Kestra + Gmail SMTP 2 cấp và bộ 108 bài kiểm thử tự động ([`docs/research/README.md`](docs/research/README.md)) do nhóm tự nghiên cứu, lập trình và chạy kiểm tra thực tế. Các hình ảnh minh họa tạo bằng AI trong `docs/images/`, chức năng AI `[I]` và việc dùng công cụ AI hỗ trợ rà soát mã nguồn/tài liệu đều được nhóm ghi rõ tại [`docs/images/README.md`](docs/images/README.md) và [`NOTICE`](NOTICE).
 - **Lịch sử cập nhật ([`CHANGELOG.md`](CHANGELOG.md) - chi tiết 8 giai đoạn tại [`docs/du-thi/ke-hoach-phat-trien.md`](docs/du-thi/ke-hoach-phat-trien.md)):**
