@@ -1,7 +1,7 @@
 -- ==============================================================================
--- UniRequest-OS Database Schema (Unified Idempotent Reference v0.7.0)
+-- UniRequest-OS Database Schema (Unified Idempotent Reference v1.0.0)
 -- File: apps/backend-api/db/init.sql
--- Đồng bộ hoàn toàn với config/postgres/init/02-init.sql -> 10-independent-request-hide.sql
+-- Đồng bộ hoàn toàn với config/postgres/init/02-init.sql -> 11-widen-target-department.sql
 -- Quy chuẩn: snake_case cho bảng và cột, id là UUID gen_random_uuid()
 -- ==============================================================================
 
@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS requests (
     description TEXT,
     category VARCHAR(50) NOT NULL DEFAULT 'OTHER',
     custom_category_label VARCHAR(120),
-    target_department VARCHAR(100),
+    target_department VARCHAR(150),
     priority VARCHAR(20) NOT NULL DEFAULT 'NORMAL',
     status VARCHAR(50) DEFAULT 'PENDING',             -- 'PENDING', 'APPROVED', 'REJECTED'
     created_by VARCHAR(100) NOT NULL,                 -- Username từ Keycloak
@@ -41,7 +41,7 @@ CREATE TABLE IF NOT EXISTS requests (
 ALTER TABLE requests
     ADD COLUMN IF NOT EXISTS category VARCHAR(50) NOT NULL DEFAULT 'OTHER',
     ADD COLUMN IF NOT EXISTS custom_category_label VARCHAR(120),
-    ADD COLUMN IF NOT EXISTS target_department VARCHAR(100),
+    ADD COLUMN IF NOT EXISTS target_department VARCHAR(150),
     ADD COLUMN IF NOT EXISTS priority VARCHAR(20) NOT NULL DEFAULT 'NORMAL',
     ADD COLUMN IF NOT EXISTS reviewed_by VARCHAR(100),
     ADD COLUMN IF NOT EXISTS review_note TEXT,
@@ -49,6 +49,9 @@ ALTER TABLE requests
     ADD COLUMN IF NOT EXISTS workflow_execution_id VARCHAR(100),
     ADD COLUMN IF NOT EXISTS hidden_by_sender BOOLEAN NOT NULL DEFAULT FALSE,
     ADD COLUMN IF NOT EXISTS hidden_by_receiver BOOLEAN NOT NULL DEFAULT FALSE;
+
+ALTER TABLE requests
+    ALTER COLUMN target_department TYPE VARCHAR(150);
 
 CREATE INDEX IF NOT EXISTS idx_requests_created_by ON requests(created_by);
 CREATE INDEX IF NOT EXISTS idx_requests_status ON requests(status);

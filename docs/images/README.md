@@ -18,7 +18,7 @@ Toàn bộ tài nguyên hình ảnh, sơ đồ kiến trúc và 12 ảnh chụp 
 
 ## 2. Ảnh chụp màn hình vận hành thực tế (`docs/images/screenshots/`)
 
-Toàn bộ ảnh trong `docs/images/screenshots/` (đồng bộ từ thư mục lưu trữ nội bộ `BAOCAO/images/`) là **ảnh chụp trực tiếp màn hình vận hành thật** của UniRequest-OS trên Docker/WSL2 và điện thoại di động qua Internet HTTPS:
+Toàn bộ ảnh trong `docs/images/screenshots/` là **ảnh chụp trực tiếp màn hình vận hành thật** của UniRequest-OS trên Docker/WSL2 và điện thoại di động qua Internet HTTPS:
 
 | Tệp | Nội dung chụp thực tế |
 | :--- | :--- |

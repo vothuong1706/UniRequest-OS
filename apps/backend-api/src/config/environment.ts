@@ -43,6 +43,7 @@ export const config = {
     realmUrl,
     adminUrl: process.env.KEYCLOAK_ADMIN_URL || derivedKeycloak.adminUrl,
     realm: process.env.KEYCLOAK_REALM || derivedKeycloak.realm,
+    clientId: process.env.KEYCLOAK_CLIENT_ID || 'unirequest-portal',
     adminUser: process.env.KC_ADMIN_USER || 'admin',
     adminPassword: process.env.KC_ADMIN_PASSWORD || '',
   },

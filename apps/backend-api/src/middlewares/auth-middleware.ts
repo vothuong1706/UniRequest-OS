@@ -54,8 +54,24 @@ export const verifyKeycloakJwt = async (token: string): Promise<KeycloakUser> =>
     algorithms: ['RS256'],
   }) as JwtPayload;
 
+  const expectedRealmSuffix = `/realms/${config.keycloak.realm}`;
+  const normalizedIssuer =
+    typeof decoded.iss === 'string' ? decoded.iss.replace(/\/+$/, '') : '';
+  if (!normalizedIssuer.endsWith(expectedRealmSuffix)) {
+    throw new Error('Invalid token issuer');
+  }
+
+  if (decoded.azp !== config.keycloak.clientId) {
+    throw new Error('Invalid token authorized party');
+  }
+
+  if (decoded.typ && decoded.typ !== 'Bearer') {
+    throw new Error('Invalid token type');
+  }
+
   const realmRoles = decoded.realm_access?.roles || [];
-  const clientRoles = decoded.resource_access?.['unirequest-portal']?.roles || [];
+  const clientRoles =
+    decoded.resource_access?.[config.keycloak.clientId]?.roles || [];
   const combinedRoles = Array.from(new Set([...realmRoles, ...clientRoles]));
 
   const rawGroups = Array.isArray(decoded.groups) ? decoded.groups : [];
@@ -100,12 +116,10 @@ export const authenticateToken = async (
   try {
     req.user = await verifyKeycloakJwt(token);
     next();
-  } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : 'Token verification failed';
+  } catch {
     res.status(401).json({
       success: false,
       message: 'Token không hợp lệ hoặc đã hết hạn',
-      error: errorMessage,
     });
   }
 };

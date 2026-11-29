@@ -2,6 +2,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { keycloakGroupService } from '../services/keycloak-group-service.js';
 import { pushService, type PushSubscriptionInput } from '../services/push-service.js';
+import { isSafePublicPushEndpoint } from '../utils/url-safety.js';
 
 export class PushController {
   getVapidPublicKey(_req: Request, res: Response): void {
@@ -23,13 +24,27 @@ export class PushController {
 
       const body = req.body as Partial<PushSubscriptionInput>;
       if (
-        !body.endpoint ||
-        !body.keys?.p256dh ||
-        !body.keys?.auth
+        typeof body.endpoint !== 'string' ||
+        !body.endpoint.trim() ||
+        typeof body.keys?.p256dh !== 'string' ||
+        !body.keys.p256dh.trim() ||
+        typeof body.keys?.auth !== 'string' ||
+        !body.keys.auth.trim()
       ) {
         res.status(400).json({
           success: false,
           message: 'Thông tin đăng ký thông báo đẩy không hợp lệ.',
+        });
+        return;
+      }
+
+      const trimmedEndpoint = body.endpoint.trim();
+      if (!isSafePublicPushEndpoint(trimmedEndpoint)) {
+        res.status(400).json({
+          success: false,
+          code: 'INVALID_PUSH_ENDPOINT',
+          message:
+            'Địa chỉ endpoint thông báo đẩy phải sử dụng HTTPS công khai hợp lệ.',
         });
         return;
       }
@@ -42,8 +57,8 @@ export class PushController {
         user.roles,
         resolvedGroups,
         {
-          endpoint: body.endpoint,
-          keys: { p256dh: body.keys.p256dh, auth: body.keys.auth },
+          endpoint: trimmedEndpoint,
+          keys: { p256dh: body.keys.p256dh.trim(), auth: body.keys.auth.trim() },
         },
         req.headers['user-agent']
       );

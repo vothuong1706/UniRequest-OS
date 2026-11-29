@@ -1,13 +1,13 @@
 # Hướng dẫn Vận hành, Quy trình Kestra & Kết quả Kiểm thử - UniRequest-OS
 
-Tài liệu này hướng dẫn chi tiết cách cài đặt hệ thống từ máy sạch, mở kết nối HTTPS qua Internet, mô tả 3 quy trình tự động hóa Kestra (`unirequest.dxos`), bảng tổng hợp kết quả kiểm thử theo quy trình 7 bước SDLC (xem chi tiết tại [`research/README.md`](research/README.md)) và cách xử lý các lỗi thường gặp cho **UniRequest-OS: Nền tảng Quản lý Yêu cầu Đại học (Student Request Management)** phiên bản `v1.0.0`.
+Tài liệu này hướng dẫn chi tiết cách cài đặt hệ thống từ máy sạch, mở kết nối HTTPS qua Internet, mô tả 3 quy trình tự động hóa Kestra (`unirequest.dxos`), bảng tổng hợp kết quả kiểm thử theo quy trình 7 bước SDLC (xem chi tiết tại [`research/README.md`](research/README.md)) và cách xử lý các lỗi thường gặp cho **UniRequest-OS: Nền tảng Quản lý Yêu cầu Đại học (Student Request Management)** phiên bản `v1.0.1`.
 
 ---
 
 ## 1. Hướng dẫn Cài đặt từ Máy sạch & Mở Demo HTTPS qua Internet
 
 ### Khởi chạy cục bộ từ mã nguồn
-1. Chuẩn bị môi trường: **Docker Engine `24.0+`**, **Docker Compose `v2.20+`**, **GNU Make `4.0+`**, bộ nhớ RAM trống tối thiểu `4 GB` *(khuyến nghị `6 GB`; mức tiêu thụ đo thực tế bằng `docker stats --no-stream` sau khi tối ưu `KONG_NGINX_WORKER_PROCESSES=2` và JVM heap `-Xms192m -Xmx512m` đạt `~2.17 GiB` trên toàn bộ 8 container, giảm từ `3.28 GiB`)*.
+1. Chuẩn bị môi trường: **Docker Engine `24.0+`**, **Docker Compose `v2.20+`**, **GNU Make `4.0+`**, bộ nhớ RAM trống tối thiểu `4 GB` *(khuyến nghị `6 GB`; mức tiêu thụ đo thực tế bằng `docker stats --no-stream` sau khi tối ưu `KONG_NGINX_WORKER_PROCESSES=2` và JVM heap Keycloak `-Xmx512m` / Kestra `-Xmx1024m -XX:+UseG1GC` đạt `~2.61 GiB` trên toàn bộ 8/8 container `(healthy)`)*.
 2. Tải mã nguồn và khởi dựng:
    ```bash
    git clone https://github.com/vothuong1706/UniRequest-OS.git
@@ -55,18 +55,20 @@ Cả 3 quy trình Kestra được nạp tự động qua script [`scripts/kestra
 
 | Hạng mục kiểm thử | Tệp kiểm thử & Phạm vi xác minh trong dự án | Lệnh chạy | Kết quả thực tế |
 | :--- | :--- | :--- | :--- |
-| Kiểm tra giấy phép nguồn mở, SPDX & cấu hình hạ tầng | `apps/backend-api/tests/sdlc-compliance-hygiene.test.ts` (8 bài test: `LICENSE`, `NOTICE`, `CHANGELOG`/`CONTRIBUTING`/`SECURITY`, SPDX 115 tệp, liên kết Markdown, `realm-export.json`, 3 Kestra flows, 7 bảng SQL, zero-hardcode `.env`, 12 ảnh) | `make unit-test` | **8/8 PASS** |
+| Kiểm tra giấy phép nguồn mở, SPDX & cấu hình hạ tầng | `apps/backend-api/tests/sdlc-compliance-hygiene.test.ts` (8 bài test: `LICENSE`, `NOTICE`, `CHANGELOG`/`CONTRIBUTING`/`SECURITY`, SPDX 117 tệp, liên kết Markdown, `realm-export.json`, 3 Kestra flows, 7 bảng SQL cốt lõi, zero-hardcode `.env`, 12 ảnh) | `make unit-test` | **8/8 PASS** |
 | Dữ liệu mẫu ngoài JSON & Chuỗi `SHA-256` | `apps/backend-api/tests/seed-demo-data.test.ts` (5 bài test: `config/seed/demo-data.json` 15 danh mục + 18 yêu cầu 7 ngày + 2 đơn quá hạn SLA, `verifyAuditChain` hợp lệ 100%, idempotency) | `make unit-test` | **5/5 PASS** |
-| Ký URL tệp đính kèm HMAC & Private MinIO Proxy | `apps/backend-api/tests/attachment-signing.test.ts` (4 bài test: ký/xác minh HMAC, chặn hết hạn/tráo tên, chặn `401` thiếu chữ ký/JWT, cho phép `200` khi hợp lệ) | `make unit-test` | **4/4 PASS** |
+| Ký URL tệp HMAC, chống BOLA/IDOR & Anti-Signing-Oracle | `apps/backend-api/tests/attachment-signing.test.ts` (6 bài test: ký/xác minh HMAC, chặn hết hạn/tráo tên, chặn `401` thiếu chữ ký/JWT, chặn `403` BOLA chéo sinh viên/phòng ban/tệp mồ côi, chặn Signing Oracle `400 INVALID_ATTACHMENT_SIGNATURE`) | `make unit-test` | **6/6 PASS** |
+| Giao dịch ACID, khóa hàng `FOR UPDATE` & chống SSRF Web Push | `apps/backend-api/tests/request-transaction.test.ts` (4 bài test: rollback khi audit lỗi, khóa `FOR UPDATE`, `409 ALREADY_PROCESSED`), `push-ssrf-guard.test.ts` (4 bài test: chặn 18 payload SSRF & `400 INVALID_PUSH_ENDPOINT`), `health-and-jwt-hardening.test.ts` (3 bài test: `503 DEGRADED`, JWT `iss`/`azp`/`typ`, không lộ `error` ở `401`) | `make unit-test` | **11/11 PASS** |
 | Phân quyền 3 phạm vi & Danh mục phòng ban | `apps/backend-api/tests/request-scope.test.ts` (8 bài test), `category-scope.test.ts` (3 bài test) | `make unit-test` | **11/11 PASS** |
 | Xóa đơn độc lập 2 phía & Khóa Trao đổi chống spam | `apps/backend-api/tests/independent-delete.test.ts` (4 bài test), `comment-status-guard.test.ts` (4 bài test: chặn `403` khi `PENDING`/`REJECTED`, chỉ mở khi `APPROVED`) | `make unit-test` | **8/8 PASS** |
-| Kiểm tra dữ liệu đầu vào & Bộ câu mẫu tiếng Việt AI | `apps/backend-api/tests/request-controller-acceptance.test.ts` (9 bài test `Given/When/Then` gồm khóa `CATEGORY_DEPARTMENT_MISMATCH` & kiểm thử AI trên 5 phòng ban `< 5ms`) | `make unit-test` | **9/9 PASS** |
+| Kiểm tra dữ liệu đầu vào & Bộ câu mẫu tiếng Việt AI | `apps/backend-api/tests/request-controller-acceptance.test.ts` (10 bài test `Given/When/Then` gồm khóa `CATEGORY_DEPARTMENT_MISMATCH`, chặn `PENDING -> PENDING`, race condition `409` & kiểm thử AI trên 5 phòng ban `< 5ms`) | `make unit-test` | **10/10 PASS** |
 | Trợ lý AI v3.0 & Triage tiếng Việt `[I]` | `apps/backend-api/tests/ai-assistant.test.ts` (19 bài test: Enum Router, multi-turn, không dấu, Prompt Injection, nhãn Lớp `K11A1`/`k11A2`), `ai-triage.test.ts` (7 bài test) | `make unit-test` | **26/26 PASS** |
 | Kiểm tra bảo mật ứng dụng theo các nguy cơ OWASP | `apps/backend-api/tests/security-owasp-audit.test.ts` (7 bài test: chặn thiếu JWT `401`, chặn sai vai trò `403`, chống IDOR chéo phòng ban, kiểm tra UUID, chặn XSS `attachment_url`, CORS allowlist, giới hạn đầu ra AI) | `make unit-test` | **7/7 PASS** |
 | Kiểm tra chữ ký file `Magic Bytes` & Mã băm `SHA-256` | `apps/backend-api/tests/file-security.test.ts` (4 bài test), `audit-hash-chain.test.ts` (3 bài test) | `make unit-test` | **7/7 PASS** |
-| Callback Kestra SLA/Daily Report & Gmail SMTP | `apps/backend-api/tests/internal-kestra-routes.test.ts` (6 bài test), `mail-service.test.ts` (4 bài test: lọc email demo, chống XSS HTML, bỏ qua offline, gửi SMTP) | `make unit-test` | **10/10 PASS** |
+| Callback Kestra SLA/Daily Report & Gmail SMTP | `apps/backend-api/tests/internal-kestra-routes.test.ts` (6 bài test), `mail-service.test.ts` (5 bài test: lọc email demo, chống XSS HTML, bỏ qua offline, gửi SMTP 2 cấp) | `make unit-test` | **11/11 PASS** |
 | Giao diện bảng Quản lý gọn 1 dòng, Múi giờ `+07:00` & Same-Origin | `request-list-view.test.tsx` (3), `priority.test.ts` (4), `format.test.ts` (5) | `make unit-test` | **12/12 PASS** |
-| **Tổng hợp bộ Unit & Integration Test** | **18 tệp kiểm thử (`15` tệp Backend `96/96` + `3` tệp Frontend `12/12`) phủ đủ 7 bước SDLC** | `make unit-test` | **108/108 PASS (100%)** |
+| **Tổng hợp bộ Unit & Integration Test** | **21 tệp kiểm thử (`18` tệp Backend `110/110` + `3` tệp Frontend `12/12`) phủ đủ 7 bước SDLC** | `make unit-test` | **122/122 PASS (100%)** |
+| Kiểm tra lỗ hổng gói phụ thuộc production | Backend (`@aws-sdk/client-s3`) & Frontend (`npm audit --omit=dev --audit-level=high`) tích hợp CI GitHub Actions | `npm audit --omit=dev` | **0 vulnerabilities** |
 | Đánh giá Live AI Assistant v3.0 trên dữ liệu thật | `apps/backend-api/src/scripts/eval-ai.ts` (34 kịch bản đơn lượt + đa lượt 3 bước + không dấu + chống Prompt Injection trên PostgreSQL + Keycloak + Ollama `qwen2.5:3b`) | `docker exec unirequest-backend node dist/scripts/eval-ai.js` | **34/34 PASS (100%), TB `352ms`** |
 | Kiểm tra mã nguồn, đóng gói PWA & cấu hình | `tsc -b`, `eslint`, `prettier --check`, `vite build` + Workbox SW, `tsc`, Compose, `realm-export.json`, `demo-data.json` | `make lint` | **Đạt 100%** |
 | Kiểm thử toàn trình 7 bước trên 8 container | [`scripts/test-e2e.sh`](../scripts/test-e2e.sh): Kong, OIDC, `/api/health`, chặn `401` khi thiếu JWT/chữ ký tệp, chặn `403` `/api/internal/*` từ Nginx/Kong, MinIO, PWA, Socket.IO, 3 Kestra flows | `make test` | **7/7 bước PASS** |

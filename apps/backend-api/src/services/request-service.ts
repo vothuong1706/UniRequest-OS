@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { query } from '../config/database.js';
+import { query, QueryExecutor, withTransaction } from '../config/database.js';
 import {
   AuditAction,
   CreateRequestDto,
@@ -16,6 +16,16 @@ import {
   AUDIT_GENESIS_HASH,
   computeAuditEntryHash,
 } from '../utils/audit-hash-chain.js';
+import { extractAttachmentObjectName } from '../utils/attachment-signing.js';
+
+export class RequestAlreadyProcessedError extends Error {
+  readonly code = 'ALREADY_PROCESSED';
+
+  constructor(message = 'Yêu cầu này đã được xử lý trước đó.') {
+    super(message);
+    this.name = 'RequestAlreadyProcessedError';
+  }
+}
 
 const ELEVATED_ROLES = new Set(['canbo', 'giangvien', 'admin']);
 
@@ -211,17 +221,20 @@ function buildScopeCondition(
 }
 
 export class RequestService {
-  async recordAuditLog(params: {
-    requestId: string;
-    actor: string;
-    actorRoles: string[];
-    action: AuditAction;
-    fromStatus?: RequestStatus | null;
-    toStatus?: RequestStatus | null;
-    note?: string | null;
-    metadata?: Record<string, unknown>;
-  }): Promise<RequestAuditLogEntity> {
-    const latestRes = await query(
+  private async insertAuditLogRow(
+    params: {
+      requestId: string;
+      actor: string;
+      actorRoles: string[];
+      action: AuditAction;
+      fromStatus?: RequestStatus | null;
+      toStatus?: RequestStatus | null;
+      note?: string | null;
+      metadata?: Record<string, unknown>;
+    },
+    run: QueryExecutor
+  ): Promise<RequestAuditLogEntity> {
+    const latestRes = await run(
       `SELECT entry_hash, created_at
        FROM request_audit_logs
        WHERE request_id = $1
@@ -267,8 +280,34 @@ export class RequestService {
       entryHash,
       createdAt,
     ];
-    const result = await query(sql, values);
+    const result = await run(sql, values);
     return result.rows[0] as RequestAuditLogEntity;
+  }
+
+  async recordAuditLog(
+    params: {
+      requestId: string;
+      actor: string;
+      actorRoles: string[];
+      action: AuditAction;
+      fromStatus?: RequestStatus | null;
+      toStatus?: RequestStatus | null;
+      note?: string | null;
+      metadata?: Record<string, unknown>;
+    },
+    txQuery?: QueryExecutor
+  ): Promise<RequestAuditLogEntity> {
+    if (txQuery) {
+      return this.insertAuditLogRow(params, txQuery);
+    }
+
+    // Khóa dòng yêu cầu theo request_id trong Transaction để chống trùng prev_hash khi ghi song song
+    return withTransaction(async (run) => {
+      await run(`SELECT id FROM requests WHERE id = $1 FOR UPDATE;`, [
+        params.requestId,
+      ]);
+      return this.insertAuditLogRow(params, run);
+    });
   }
 
   /**
@@ -366,28 +405,33 @@ export class RequestService {
       dto.attachment_url || null,
     ];
 
-    const result = await query(sql, values);
-    const created = result.rows[0] as RequestEntity;
+    return withTransaction(async (run) => {
+      const result = await run(sql, values);
+      const created = result.rows[0] as RequestEntity;
 
-    const labelForLog = customLabel || categoryDisplayName || category;
-    await this.recordAuditLog({
-      requestId: created.id,
-      actor: createdBy,
-      actorRoles,
-      action: 'CREATED',
-      fromStatus: null,
-      toStatus: 'PENDING',
-      note: `Tạo yêu cầu (${labelForLog})`,
-      metadata: {
-        category,
-        custom_category_label: customLabel,
-        target_department: targetDepartment,
-        priority,
-        has_attachment: Boolean(created.attachment_url),
-      },
+      const labelForLog = customLabel || categoryDisplayName || category;
+      await this.recordAuditLog(
+        {
+          requestId: created.id,
+          actor: createdBy,
+          actorRoles,
+          action: 'CREATED',
+          fromStatus: null,
+          toStatus: 'PENDING',
+          note: `Tạo yêu cầu (${labelForLog})`,
+          metadata: {
+            category,
+            custom_category_label: customLabel,
+            target_department: targetDepartment,
+            priority,
+            has_attachment: Boolean(created.attachment_url),
+          },
+        },
+        run
+      );
+
+      return created;
     });
-
-    return created;
   }
 
   async attachWorkflowExecution(
@@ -438,6 +482,49 @@ export class RequestService {
     return (result.rows[0] as RequestEntity) || null;
   }
 
+  async findRequestsByAttachment(
+    objectName: string
+  ): Promise<
+    Array<
+      Pick<
+        RequestEntity,
+        | 'id'
+        | 'created_by'
+        | 'target_department'
+        | 'hidden_by_sender'
+        | 'hidden_by_receiver'
+        | 'attachment_url'
+      >
+    >
+  > {
+    if (!objectName || !/^[a-zA-Z0-9._-]+$/.test(objectName)) {
+      return [];
+    }
+    const canonicalUrl = `/api/upload/files/${objectName}`;
+    const escapedSuffix = `%/${objectName.replace(/[\\%_]/g, '\\$&')}`;
+    const result = await query(
+      `SELECT id, created_by, target_department, hidden_by_sender, hidden_by_receiver, attachment_url
+       FROM requests
+       WHERE attachment_url = $1
+          OR attachment_url LIKE $2 ESCAPE '\\';`,
+      [canonicalUrl, escapedSuffix]
+    );
+    const rows = result.rows as Array<
+      Pick<
+        RequestEntity,
+        | 'id'
+        | 'created_by'
+        | 'target_department'
+        | 'hidden_by_sender'
+        | 'hidden_by_receiver'
+        | 'attachment_url'
+      >
+    >;
+    return rows.filter(
+      (row) => extractAttachmentObjectName(row.attachment_url) === objectName
+    );
+  }
+
   async getAuditLogsByRequestId(requestId: string): Promise<RequestAuditLogEntity[]> {
     const result = await query(
       `SELECT * FROM request_audit_logs WHERE request_id = $1 ORDER BY created_at ASC, id ASC;`,
@@ -453,43 +540,62 @@ export class RequestService {
     reviewedBy: string;
     reviewerRoles: string[];
     reviewNote?: string;
+    requirePending?: boolean;
   }): Promise<RequestEntity | null> {
     const cleanNote = params.reviewNote?.trim() || null;
 
-    const sql = `
-      UPDATE requests
-      SET status = $1,
-          reviewed_by = $2,
-          review_note = $3,
-          reviewed_at = CURRENT_TIMESTAMP
-      WHERE id = $4
-      RETURNING *;
-    `;
-    const result = await query(sql, [
-      params.toStatus,
-      params.reviewedBy,
-      cleanNote,
-      params.id,
-    ]);
-    const updated = (result.rows[0] as RequestEntity) || null;
+    return withTransaction(async (run) => {
+      const lockRes = await run(
+        `SELECT status FROM requests WHERE id = $1 FOR UPDATE;`,
+        [params.id]
+      );
+      const lockedRow = lockRes.rows[0] as { status?: RequestStatus } | undefined;
+      if (!lockedRow || !lockedRow.status) {
+        return null;
+      }
 
-    if (updated) {
-      await this.recordAuditLog({
-        requestId: updated.id,
-        actor: params.reviewedBy,
-        actorRoles: params.reviewerRoles,
-        action: params.toStatus,
-        fromStatus: params.fromStatus,
-        toStatus: params.toStatus,
-        note:
-          cleanNote ||
-          (params.toStatus === 'APPROVED'
-            ? 'Đã phê duyệt yêu cầu'
-            : 'Đã cập nhật trạng thái'),
-      });
-    }
+      if (params.requirePending && lockedRow.status !== 'PENDING') {
+        throw new RequestAlreadyProcessedError();
+      }
 
-    return updated;
+      const sql = `
+        UPDATE requests
+        SET status = $1,
+            reviewed_by = $2,
+            review_note = $3,
+            reviewed_at = CURRENT_TIMESTAMP
+        WHERE id = $4
+        RETURNING *;
+      `;
+      const result = await run(sql, [
+        params.toStatus,
+        params.reviewedBy,
+        cleanNote,
+        params.id,
+      ]);
+      const updated = (result.rows[0] as RequestEntity) || null;
+
+      if (updated) {
+        await this.recordAuditLog(
+          {
+            requestId: updated.id,
+            actor: params.reviewedBy,
+            actorRoles: params.reviewerRoles,
+            action: params.toStatus,
+            fromStatus: lockedRow.status,
+            toStatus: params.toStatus,
+            note:
+              cleanNote ||
+              (params.toStatus === 'APPROVED'
+                ? 'Đã phê duyệt yêu cầu'
+                : 'Đã cập nhật trạng thái'),
+          },
+          run
+        );
+      }
+
+      return updated;
+    });
   }
 
   async deleteRequests(

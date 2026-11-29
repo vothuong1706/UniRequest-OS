@@ -27,7 +27,12 @@ pool.on('error', (err) => {
   console.error('[Database] Lỗi kết nối PostgreSQL đột ngột:', err.message);
 });
 
-export const query = async (text: string, params?: unknown[]) => {
+export type QueryExecutor = (
+  text: string,
+  params?: unknown[]
+) => Promise<pg.QueryResult>;
+
+export const query: QueryExecutor = async (text: string, params?: unknown[]) => {
   const start = Date.now();
   const res = await pool.query(text, params);
   const duration = Date.now() - start;
@@ -35,6 +40,37 @@ export const query = async (text: string, params?: unknown[]) => {
     console.log('[Database Query]', { text, duration: `${duration}ms`, rows: res.rowCount });
   }
   return res;
+};
+
+/**
+ * Thực thi tập các câu lệnh SQL trong một PostgreSQL ACID Transaction duy nhất.
+ * Đảm bảo tính nguyên tử (BEGIN / COMMIT / ROLLBACK) và giải phóng kết nối an toàn.
+ */
+export const withTransaction = async <T>(
+  fn: (txQuery: QueryExecutor) => Promise<T>
+): Promise<T> => {
+  const client = await pool.connect();
+  const txQuery: QueryExecutor = (text: string, params?: unknown[]) =>
+    client.query(text, params);
+
+  try {
+    await client.query('BEGIN');
+    const result = await fn(txQuery);
+    await client.query('COMMIT');
+    return result;
+  } catch (error) {
+    try {
+      await client.query('ROLLBACK');
+    } catch (rollbackError) {
+      console.error(
+        '[Database] Lỗi khi ROLLBACK transaction:',
+        rollbackError instanceof Error ? rollbackError.message : rollbackError
+      );
+    }
+    throw error;
+  } finally {
+    client.release();
+  }
 };
 
 export const checkDatabaseConnection = async (): Promise<boolean> => {

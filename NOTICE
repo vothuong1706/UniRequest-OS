@@ -10,25 +10,29 @@ Sản phẩm này được phát hành theo giấy phép Apache License, Version
 UniRequest-OS kết nối và sử dụng các phần mềm nguồn mở thông qua Docker image
 chính thức hoặc thư viện chuẩn OSI dưới đây (không sửa đổi mã nguồn gốc):
 
-- Keycloak 26.0 (Apache License 2.0) - https://www.keycloak.org/
+- Keycloak 26.0 & keycloak-js (Apache License 2.0) - https://www.keycloak.org/
 - Kong Gateway OSS 3.7.1 (Apache License 2.0) - https://konghq.com/
-- Kestra Open-Source (Apache License 2.0) - https://kestra.io/
+- Kestra Open-Source v2.0.11 (Apache License 2.0) - https://kestra.io/
 - Caddy Web Server (Apache License 2.0) - https://caddyserver.com/
+- AWS SDK for JavaScript v3 (@aws-sdk/client-s3, Apache License 2.0) - https://github.com/aws/aws-sdk-js-v3
 - PostgreSQL 16 (PostgreSQL License) - https://www.postgresql.org/
 - MinIO / pgsty/silo S3 Object Storage (AGPL-3.0-or-later, chạy dịch vụ Docker tách biệt qua giao thức HTTP/S3 nên không xung đột với mã nguồn Apache-2.0)
 - Nginx Alpine (BSD-2-Clause License) - https://nginx.org/
-- Node.js, Express, Socket.IO, React 19, Vite, Tailwind CSS, Shadcn/UI, Lucide Icons, Vitest (MIT / ISC)
+- Ollama (MIT License, dịch vụ suy luận LLM cục bộ tùy chọn qua HTTP) - https://ollama.com/
+- Nodemailer (MIT-0 License) - https://nodemailer.com/
+- Node.js, Express, pg, helmet, multer, jsonwebtoken, web-push, cors, dotenv, Socket.IO, React 19, Vite, Tailwind CSS, Shadcn/UI (@radix-ui/*), Sonner, Lucide Icons, Vitest (MIT / ISC / BSD)
 
 ================================================================================
 2. Nguồn gốc Thiết kế & Tính Độc lập của Mã nguồn
 ================================================================================
 Toàn bộ mã nguồn ứng dụng, luồng nghiệp vụ Cổng Quản lý Yêu cầu Đại học, cơ chế đồng bộ
-phòng ban động theo cây Group Keycloak, xóa đơn độc lập 2 phía, kiểm tra chữ ký
-file thật (Magic Bytes) trong bộ nhớ trước khi lưu lên MinIO để chặn file thực thi đổi đuôi,
-lưu lịch sử xử lý kèm mã băm SHA-256 để phát hiện nếu dữ liệu bị sửa trực tiếp trong CSDL,
-chức năng gợi ý phân loại bằng AI [I] và bộ 3 quy trình tự động trên Kestra (unirequest.dxos)
-của UniRequest-OS đều do nhóm sinh viên tự nghiên cứu, thiết kế, lập trình và kiểm thử
-qua 7 bước phát triển phần mềm.
+phòng ban động theo cây Group Keycloak, xóa đơn độc lập 2 phía, giao dịch ACID kèm khóa
+hàng FOR UPDATE, kiểm tra chữ ký file thật (Magic Bytes) trong bộ nhớ và cơ chế HMAC
+Signed URL + kiểm soát quyền sở hữu tệp trước khi lưu/phục vụ qua S3, lưu lịch sử xử lý
+kèm mã băm SHA-256 để phát hiện nếu dữ liệu bị sửa trực tiếp trong CSDL, Trợ lý AI v3.0
+(Ultra-Lean JSON-Schema Enum Router) và bộ 3 quy trình tự động trên Kestra
+(unirequest.dxos) của UniRequest-OS đều do nhóm sinh viên tự nghiên cứu, thiết kế,
+lập trình và kiểm thử qua 7 bước phát triển phần mềm.
 
 ================================================================================
 3. Công khai Tài nguyên Hình ảnh & Công cụ AI hỗ trợ
@@ -38,8 +42,8 @@ qua 7 bước phát triển phần mềm.
   giấy phép Apache-2.0 của kho mã nguồn.
 - Các sơ đồ kiến trúc, quy trình và UML (docs/images/*.svg, architecture.png) do nhóm
   thiết kế với sự hỗ trợ của công cụ AI dựa trên cấu trúc thực tế của hệ thống.
-- Các ảnh chụp màn hình trong docs/images/screenshots/ (và BAOCAO/images/) là ảnh chụp
-  trực tiếp từ hệ thống UniRequest-OS khi chạy thực tế.
+- Các ảnh chụp màn hình trong docs/images/screenshots/ là ảnh chụp trực tiếp từ hệ
+  thống UniRequest-OS khi chạy thực tế.
 - Các công cụ trợ lý AI lập trình được nhóm sử dụng để hỗ trợ gợi ý mã mẫu, rà soát lỗi
   và biên tập tài liệu; toàn bộ mã nguồn, cấu hình và kết quả kiểm thử đều do nhóm trực tiếp
   viết, kiểm tra lại (make unit-test, make lint, make test) và chịu trách nhiệm.

@@ -4,6 +4,19 @@ Mọi thay đổi đáng chú ý của dự án **UniRequest-OS** đều đượ
 
 Định dạng tuân thủ chuẩn [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/) và đánh số phiên bản theo [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-11-30
+
+### Security & Integrity Hardening
+- **Giao dịch ACID & Khóa hàng `FOR UPDATE` chống Race Condition ([`database.ts`](apps/backend-api/src/config/database.ts), [`request-service.ts`](apps/backend-api/src/services/request-service.ts)):** Bọc toàn bộ cặp ghi `INSERT/UPDATE requests` + `INSERT request_audit_logs` trong `withTransaction()` kèm `SELECT ... FOR UPDATE`, loại bỏ nguy cơ gãy chuỗi mã băm `SHA-256` hoặc duyệt đè song song (`409 ALREADY_PROCESSED`); chặn chuyển trạng thái trùng lặp (`PENDING -> PENDING`, `400 INVALID_STATUS_TRANSITION`) và so khớp vai trò `admin` không phân biệt hoa/thường.
+- **Vá triệt để BOLA/IDOR tải tệp & Signing Oracle ([`upload-controller.ts`](apps/backend-api/src/controllers/upload-controller.ts), [`request-controller.ts`](apps/backend-api/src/controllers/request-controller.ts), [`attachment-signing.ts`](apps/backend-api/src/utils/attachment-signing.ts)):** Nhánh tải tệp qua `Bearer JWT` bắt buộc tra cứu đơn sở hữu tệp và kiểm tra `canViewRequest()` (`403 ATTACHMENT_FORBIDDEN` nếu khác chủ đơn/phòng ban); `POST /api/requests` bắt buộc xác minh chữ ký HMAC ngắn hạn (`verifySignedAttachmentUrl`) trên `attachment_url` (`400 INVALID_ATTACHMENT_SIGNATURE`).
+- **Chống Blind SSRF Web Push 2 lớp ([`url-safety.ts`](apps/backend-api/src/utils/url-safety.ts), [`push-controller.ts`](apps/backend-api/src/controllers/push-controller.ts), [`push-service.ts`](apps/backend-api/src/services/push-service.ts)):** Bắt buộc `endpoint` dùng `https://` cổng `443`, tên miền công khai có dấu chấm, chặn toàn bộ IP literal (IPv4/IPv6/decimal/mapped), `localhost`, dịch vụ nội bộ Docker và kiểm tra lại trước khi gửi qua `web-push`.
+- **Thay thế `minio@8.0.7` bằng `@aws-sdk/client-s3` (`Apache-2.0`) -> `0 vulnerabilities`:** Loại bỏ toàn bộ 4 lỗ hổng chuỗi cung ứng production (`3 HIGH`, `1 MODERATE`) ở Backend; gom tải tệp từ 2 lượt S3 xuống 1 lượt `GetObjectCommand`; bổ sung cổng kiểm tra `npm audit --omit=dev --audit-level=high` vào GitHub Actions CI cho cả Backend và Frontend.
+- **Siết JWT (`iss`/`azp`/`typ`), `/api/health` (`503 DEGRADED`) & Docker Compose (`8/8 healthy`):** Xác minh bổ sung `iss`, `azp`, `typ` và gỡ thông báo lỗi thô khỏi HTTP `401`; `/api/health` trả `503 DEGRADED` khi PostgreSQL lỗi; khóa các cổng quản trị (`8080`, `8085`, `9001`) về `127.0.0.1`, siết `KONG_TRUSTED_IPS` về dải mạng nội bộ và bổ sung `healthcheck` đầy đủ cho toàn bộ 8 container; nới `requests.target_department` lên `VARCHAR(150)` trong `apps/backend-api/db/init.sql`.
+
+### Changed
+- **Mở rộng bộ kiểm thử tự động lên `122/122` PASS (`21` tệp):** Bổ sung `request-transaction.test.ts` (`4`), `push-ssrf-guard.test.ts` (`4`), `health-and-jwt-hardening.test.ts` (`3`), mở rộng `attachment-signing.test.ts` (`6`) và `request-controller-acceptance.test.ts` (`10`), nâng tổng số lên **`110/110` Backend + `12/12` Frontend = `122/122` PASS**, đồng bộ SPDX trên **117** tệp `.ts/.tsx`.
+- **Minh bạch tài liệu & `NOTICE`:** Bổ sung đầy đủ thư viện nguồn mở (`@aws-sdk/client-s3`, `keycloak-js`, `nodemailer`, `Ollama`, `pg`, `helmet`, `multer`, `jsonwebtoken`, `web-push`...), cập nhật mức RAM đo thực tế (`~2.61 GiB` trên 8 container healthy) và nêu rõ cấu trúc CSDL gồm `7 bảng tác nghiệp cốt lõi + 1 bảng request_embeddings dự phòng hạ tầng RAG v1.1`.
+
 ## [1.0.0] - 2026-11-23
 
 ### Added

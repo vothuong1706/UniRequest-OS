@@ -25,7 +25,7 @@ function collectFilesRecursively(dir: string, exts: string[]): string[] {
 }
 
 describe('SDLC Compliance & Open-Source Repository Hygiene Audit', () => {
-  it('[Pháp lý FOSS] LICENSE chuẩn Apache-2.0, NOTICE, CHANGELOG, CONTRIBUTING, SECURITY và đồng bộ phiên bản 1.0.0', () => {
+  it('[Pháp lý FOSS] LICENSE chuẩn Apache-2.0, NOTICE, CHANGELOG, CONTRIBUTING, SECURITY và đồng bộ phiên bản 1.0.1', () => {
     const licenseText = fs.readFileSync(path.join(REPO_ROOT, 'LICENSE'), 'utf-8');
     expect(licenseText).toContain('Apache License');
     expect(licenseText).toContain('Version 2.0, January 2004');
@@ -33,6 +33,8 @@ describe('SDLC Compliance & Open-Source Repository Hygiene Audit', () => {
     const noticeText = fs.readFileSync(path.join(REPO_ROOT, 'NOTICE'), 'utf-8');
     expect(noticeText).toContain('Apache License, Version 2.0');
     expect(noticeText).toContain('AGPL-3.0-or-later');
+    expect(noticeText).toContain('@aws-sdk/client-s3');
+    expect(noticeText).toContain('nodemailer');
 
     for (const ossFile of ['CHANGELOG.md', 'CONTRIBUTING.md', 'SECURITY.md']) {
       const fullPath = path.join(REPO_ROOT, ossFile);
@@ -46,8 +48,8 @@ describe('SDLC Compliance & Open-Source Repository Hygiene Audit', () => {
     const frontendPkg = JSON.parse(
       fs.readFileSync(path.join(REPO_ROOT, 'apps/demo-app/package.json'), 'utf-8')
     ) as { version?: string };
-    expect(backendPkg.version).toBe('1.0.0');
-    expect(frontendPkg.version).toBe('1.0.0');
+    expect(backendPkg.version).toBe('1.0.1');
+    expect(frontendPkg.version).toBe('1.0.1');
   });
 
   it('[SPDX Header] 100% tệp mã nguồn .ts/.tsx của nhóm có dòng đầu // SPDX-License-Identifier: Apache-2.0', () => {

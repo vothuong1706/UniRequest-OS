@@ -101,7 +101,7 @@ restore: ## Kiểm chứng bản sao lưu mới nhất (--dry-run mặc định;
 		bash scripts/restore.sh --dry-run $(BACKUP_DIR); \
 	fi
 
-VERSION ?= 1.0.0
+VERSION ?= 1.0.1
 
 release: ## Đóng gói bản phát hành định dạng mở (.tar.gz + .sha256) vào thư mục releases/
 	bash scripts/release.sh "$(VERSION)"

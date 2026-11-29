@@ -9,7 +9,7 @@ import { pushRouter } from './push-routes.js';
 import { requestRouter } from './request-routes.js';
 import { uploadRouter } from './upload-routes.js';
 import { pool } from '../config/database.js';
-import { minioClient } from '../config/minio-client.js';
+import { checkBucketExists } from '../config/minio-client.js';
 import { config } from '../config/environment.js';
 import { workflowService } from '../services/workflow-service.js';
 
@@ -29,16 +29,18 @@ apiRouter.get('/health', async (_req, res) => {
   }
 
   try {
-    const bucketExists = await minioClient.bucketExists(config.minio.bucketName);
+    const bucketExists = await checkBucketExists(config.minio.bucketName);
     minioStatus = bucketExists ? 'CONNECTED' : 'BUCKET_NOT_FOUND';
   } catch {
     minioStatus = 'ERROR';
   }
 
   const workflowStatus = await workflowService.checkHealth();
+  const isDatabaseHealthy = dbStatus === 'CONNECTED';
+  const httpStatus = isDatabaseHealthy ? 200 : 503;
 
-  res.status(200).json({
-    status: 'UP',
+  res.status(httpStatus).json({
+    status: isDatabaseHealthy ? 'UP' : 'DEGRADED',
     timestamp: new Date().toISOString(),
     services: {
       database: dbStatus,

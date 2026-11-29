@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
-import crypto from 'crypto';
-import path from 'path';
-import { minioClient } from '../config/minio-client.js';
+import crypto from 'node:crypto';
+import path from 'node:path';
+import { Readable } from 'node:stream';
+import { GetObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
+import { s3Client } from '../config/minio-client.js';
 import { config } from '../config/environment.js';
 
 export class StorageService {
   /**
-   * Tải file lên bucket của MinIO và trả về URL công khai
+   * Tải file lên bucket Private của MinIO (S3-compatible) và trả về đường dẫn proxy nội bộ
    */
   async uploadFile(file: Express.Multer.File): Promise<{
     url: string;
@@ -23,17 +25,17 @@ export class StorageService {
     const randomHash = crypto.randomBytes(6).toString('hex');
     const objectName = `${Date.now()}_${randomHash}_${sanitizedBase}${fileExt}`;
 
-    const metadata = {
-      'Content-Type': file.mimetype,
-      'x-amz-meta-original-name': encodeURIComponent(file.originalname),
-    };
-
-    await minioClient.putObject(
-      bucketName,
-      objectName,
-      file.buffer,
-      file.size,
-      metadata
+    await s3Client.send(
+      new PutObjectCommand({
+        Bucket: bucketName,
+        Key: objectName,
+        Body: file.buffer,
+        ContentLength: file.size,
+        ContentType: file.mimetype,
+        Metadata: {
+          'original-name': encodeURIComponent(file.originalname),
+        },
+      })
     );
 
     const baseUrl = config.minio.publicUrl.replace(/\/+$/, '');
@@ -70,17 +72,64 @@ export class StorageService {
     }
 
     const bucketName = config.minio.bucketName;
-    const stat = await minioClient.statObject(bucketName, safeName);
-    const stream = await minioClient.getObject(bucketName, safeName);
-    const contentType =
-      (stat.metaData?.['content-type'] as string | undefined) ||
-      'application/octet-stream';
+    try {
+      const response = await s3Client.send(
+        new GetObjectCommand({
+          Bucket: bucketName,
+          Key: safeName,
+        })
+      );
 
-    return {
-      stream,
-      contentType,
-      size: stat.size,
-    };
+      let stream: NodeJS.ReadableStream;
+      if (response.Body instanceof Readable) {
+        stream = response.Body;
+      } else if (
+        response.Body &&
+        typeof (response.Body as { transformToByteArray?: () => Promise<Uint8Array> })
+          .transformToByteArray === 'function'
+      ) {
+        const bytes = await (
+          response.Body as { transformToByteArray: () => Promise<Uint8Array> }
+        ).transformToByteArray();
+        stream = Readable.from(Buffer.from(bytes));
+      } else {
+        const notFound = new Error('Không tìm thấy tệp đính kèm.') as Error & {
+          code?: string;
+        };
+        notFound.code = 'NoSuchKey';
+        throw notFound;
+      }
+
+      const contentType = response.ContentType || 'application/octet-stream';
+      const size =
+        typeof response.ContentLength === 'number' ? response.ContentLength : 0;
+
+      return {
+        stream,
+        contentType,
+        size,
+      };
+    } catch (error) {
+      const s3Err = error as Error & {
+        name?: string;
+        Code?: string;
+        code?: string;
+        $metadata?: { httpStatusCode?: number };
+      };
+      if (
+        s3Err?.name === 'NoSuchKey' ||
+        s3Err?.name === 'NotFound' ||
+        s3Err?.Code === 'NoSuchKey' ||
+        s3Err?.$metadata?.httpStatusCode === 404
+      ) {
+        const notFound = new Error('Không tìm thấy tệp đính kèm.') as Error & {
+          code?: string;
+        };
+        notFound.code = 'NoSuchKey';
+        throw notFound;
+      }
+      throw error;
+    }
   }
 }
 

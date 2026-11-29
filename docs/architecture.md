@@ -1,6 +1,6 @@
 # Thiết kế Kiến trúc, Cơ sở Dữ liệu & Công nghệ Nguồn mở - UniRequest-OS
 
-Tài liệu này trình bày thiết kế kiến trúc 3 tầng DX-OS của dự án **UniRequest-OS: Nền tảng Quản lý Yêu cầu Đại học (Student Request Management)** phiên bản `v1.0.0`, cấu trúc 7 bảng PostgreSQL 16 kèm mã băm lịch sử `SHA-256`, cơ chế kiểm tra file tải lên, phân quyền 3 phạm vi theo nhóm Keycloak, danh mục công nghệ nguồn mở và 5 quyết định thiết kế của nhóm.
+Tài liệu này trình bày thiết kế kiến trúc 3 tầng DX-OS của dự án **UniRequest-OS: Nền tảng Quản lý Yêu cầu Đại học (Student Request Management)** phiên bản `v1.0.1`, cấu trúc 7 bảng tác nghiệp cốt lõi + 1 bảng `request_embeddings` (dự phòng hạ tầng RAG `v1.1`) trên PostgreSQL 16 kèm giao dịch ACID và mã băm lịch sử `SHA-256`, cơ chế kiểm tra file tải lên qua `@aws-sdk/client-s3`, phân quyền 3 phạm vi theo nhóm Keycloak, danh mục công nghệ nguồn mở và 5 quyết định thiết kế của nhóm.
 
 ---
 
@@ -25,7 +25,7 @@ Tài liệu này trình bày thiết kế kiến trúc 3 tầng DX-OS của dự
 
 ---
 
-## 2. Thiết kế Cơ sở Dữ liệu PostgreSQL 16 (7 bảng) & Bảo vệ Dữ liệu
+## 2. Thiết kế Cơ sở Dữ liệu PostgreSQL 16 (7 bảng tác nghiệp + 1 bảng dự phòng RAG) & Bảo vệ Dữ liệu
 
 Cơ sở dữ liệu được khởi tạo tự động thông qua chuỗi **13 tệp SQL** trong [`config/postgres/init/`](../config/postgres/init) (`01`..`13`), đồng bộ 100% với [`apps/backend-api/db/init.sql`](../apps/backend-api/db/init.sql) và hàm `ensureTablesExist()` trong `apps/backend-api/src/config/database.ts`.
 
@@ -40,8 +40,8 @@ Cơ sở dữ liệu được khởi tạo tự động thông qua chuỗi **13 
 | `push_subscriptions` | `id UUID`, `endpoint UNIQUE` | Lưu thông tin đăng ký Web Push VAPID kèm mảng `groups TEXT[]` để gửi thông báo đẩy đúng phòng ban |
 
 ### Cơ chế lưu mã băm lịch sử SHA-256 & Kiểm tra chữ ký file tải lên
-- **Lưu lịch sử xử lý kèm mã băm `SHA-256` ([`audit-hash-chain.ts`](../apps/backend-api/src/utils/audit-hash-chain.ts)):** Mỗi bản ghi mới trong `request_audit_logs` được nối tiếp từ `GENESIS` theo công thức `SHA-256(prev_hash | request_id | actor | action | to_status | note | epoch_sec)`. Khi người dùng xem chi tiết yêu cầu qua `GET /api/requests/:id`, hàm `verifyAuditChain()` tính toán lại toàn bộ chuỗi mã băm để phát hiện nếu dữ liệu bị sửa trực tiếp trong CSDL.
-- **Kiểm tra chữ ký file thật `Magic Bytes` ([`file-security.ts`](../apps/backend-api/src/utils/file-security.ts)):** Hệ thống chặn danh sách phần mở rộng file thực thi hoặc mã kịch bản (`.exe`, `.sh`, `.bat`, `.svg`, `.html`, `.js`...) và đọc chữ ký nhị phân đầu file ngay trong bộ nhớ `Buffer` trước khi gọi `minioClient.putObject()`. File giả mạo (ví dụ file `.exe` đổi tên thành `.png`) sẽ bị từ chối với mã lỗi HTTP `400 UNSUPPORTED_OR_SPOOFED_FILE`.
+- **Lưu lịch sử xử lý kèm giao dịch ACID & mã băm `SHA-256` ([`audit-hash-chain.ts`](../apps/backend-api/src/utils/audit-hash-chain.ts), [`request-service.ts`](../apps/backend-api/src/services/request-service.ts)):** Mỗi thao tác tạo đơn hoặc cập nhật trạng thái đều được bọc trong giao dịch PostgreSQL (`withTransaction` + `SELECT ... FOR UPDATE`) cùng bản ghi `request_audit_logs` nối tiếp từ `GENESIS` theo công thức `SHA-256(prev_hash | request_id | actor | action | to_status | note | epoch_sec)`. Khi người dùng xem chi tiết yêu cầu qua `GET /api/requests/:id`, hàm `verifyAuditChain()` tính toán lại toàn bộ chuỗi mã băm để phát hiện nếu dữ liệu bị sửa trực tiếp trong CSDL. Ngoài 7 bảng tác nghiệp cốt lõi, lược đồ còn khai báo sẵn bảng `request_embeddings` (`09-request-embeddings.sql`) làm hạ tầng dự phòng cho lộ trình RAG `v1.1`.
+- **Kiểm tra chữ ký file thật `Magic Bytes`, HMAC Signed URL & chống BOLA/Signing Oracle ([`file-security.ts`](../apps/backend-api/src/utils/file-security.ts), [`storage-service.ts`](../apps/backend-api/src/services/storage-service.ts)):** Hệ thống chặn danh sách phần mở rộng file thực thi hoặc mã kịch bản (`.exe`, `.sh`, `.bat`, `.svg`, `.html`, `.js`...) và đọc chữ ký nhị phân đầu file ngay trong bộ nhớ `Buffer` trước khi tải lên MinIO Private bằng `@aws-sdk/client-s3` (`PutObjectCommand`, `Apache-2.0`). File giả mạo sẽ bị từ chối với mã lỗi HTTP `400 UNSUPPORTED_OR_SPOOFED_FILE`; việc gán tệp khi tạo đơn yêu cầu chữ ký HMAC hợp lệ và nhánh tải tệp qua `Bearer JWT` bắt buộc kiểm tra quyền `canViewRequest()` (`403 ATTACHMENT_FORBIDDEN`).
 
 ---
 

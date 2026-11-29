@@ -2,6 +2,7 @@
 import webPush from 'web-push';
 import { query } from '../config/database.js';
 import { config } from '../config/environment.js';
+import { isSafePublicPushEndpoint } from '../utils/url-safety.js';
 import { canReviewRequest } from './request-service.js';
 
 let vapidConfigured = false;
@@ -103,6 +104,9 @@ export class PushService {
     const jsonPayload = JSON.stringify(payload);
     await Promise.all(
       rows.map(async (sub) => {
+        if (!isSafePublicPushEndpoint(sub.endpoint)) {
+          return;
+        }
         try {
           await webPush.sendNotification(
             {

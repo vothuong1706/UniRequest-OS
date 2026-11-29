@@ -159,3 +159,44 @@ export function verifyAttachmentSignature(
 
   return crypto.timingSafeEqual(providedBuf, expectedBuf);
 }
+
+export type VerifySignedAttachmentUrlResult =
+  | { valid: true; objectName: string; canonicalUrl: string }
+  | { valid: false; reason: 'INVALID_URL' | 'INVALID_SIGNATURE' };
+
+/**
+ * Xác minh toàn bộ URL tệp đính kèm gửi kèm khi tạo đơn (POST /api/requests).
+ * Bắt buộc URL phải thuộc hệ thống nội bộ VÀ mang chữ ký HMAC ngắn hạn còn hiệu lực
+ * do POST /api/upload cấp, ngăn chặn lỗ hổng Signing Oracle gán trộm tệp của người khác.
+ */
+export function verifySignedAttachmentUrl(
+  url: string | null | undefined,
+  options?: { nowSeconds?: number; secret?: string }
+): VerifySignedAttachmentUrlResult {
+  const objectName = extractAttachmentObjectName(url);
+  if (!objectName || !url) {
+    return { valid: false, reason: 'INVALID_URL' };
+  }
+
+  const trimmed = url.trim();
+  let parsed: URL;
+  try {
+    parsed = trimmed.startsWith('/')
+      ? new URL(trimmed, 'http://localhost')
+      : new URL(trimmed);
+  } catch {
+    return { valid: false, reason: 'INVALID_URL' };
+  }
+
+  const exp = parsed.searchParams.get('exp');
+  const sig = parsed.searchParams.get('sig');
+  if (!verifyAttachmentSignature(objectName, exp, sig, options)) {
+    return { valid: false, reason: 'INVALID_SIGNATURE' };
+  }
+
+  return {
+    valid: true,
+    objectName,
+    canonicalUrl: `${ATTACHMENT_PREFIX}${objectName}`,
+  };
+}

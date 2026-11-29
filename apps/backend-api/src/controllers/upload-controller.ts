@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 import { Request, Response, NextFunction } from 'express';
 import { verifyKeycloakJwt } from '../middlewares/auth-middleware.js';
+import { keycloakGroupService } from '../services/keycloak-group-service.js';
+import { canViewRequest, requestService } from '../services/request-service.js';
 import { storageService } from '../services/storage-service.js';
 import {
   signAttachmentUrl,
   verifyAttachmentSignature,
 } from '../utils/attachment-signing.js';
 import { validateUploadedFileBuffer } from '../utils/file-security.js';
+import { KeycloakUser } from '../types/request.js';
 
 export class UploadController {
   /**
@@ -59,11 +62,19 @@ export class UploadController {
   /**
    * GET /api/upload/files/:objectName
    * Phục vụ tệp đính kèm từ MinIO Private Bucket qua Same-Origin Proxy.
-   * Yêu cầu chữ ký HMAC ngắn hạn (?exp=...&sig=...) HOẶC Bearer JWT hợp lệ.
+   * Yêu cầu chữ ký HMAC ngắn hạn (?exp=...&sig=...) HOẶC Bearer JWT có quyền xem yêu cầu chứa tệp (chống BOLA/IDOR).
    */
   async streamFile(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const { objectName } = req.params;
+      if (!objectName || !/^[a-zA-Z0-9._-]+$/.test(objectName)) {
+        res.status(400).json({
+          success: false,
+          message: 'Tên tệp đính kèm không hợp lệ.',
+        });
+        return;
+      }
+
       const hasValidSignature = verifyAttachmentSignature(
         objectName,
         req.query.exp,
@@ -72,22 +83,47 @@ export class UploadController {
 
       if (!hasValidSignature) {
         const authHeader = req.headers.authorization;
-        let hasValidJwt = false;
+        let jwtUser: KeycloakUser | null = null;
         if (authHeader && authHeader.startsWith('Bearer ')) {
           try {
-            await verifyKeycloakJwt(authHeader.substring(7).trim());
-            hasValidJwt = true;
+            jwtUser = await verifyKeycloakJwt(authHeader.substring(7).trim());
           } catch {
-            hasValidJwt = false;
+            jwtUser = null;
           }
         }
 
-        if (!hasValidJwt) {
+        if (!jwtUser) {
           res.status(401).json({
             success: false,
             code: 'ATTACHMENT_AUTH_REQUIRED',
             message:
               'Liên kết tệp đính kèm thiếu chữ ký xác thực, không hợp lệ hoặc đã hết hạn.',
+          });
+          return;
+        }
+
+        const resolvedGroups = await keycloakGroupService.resolveUserGroupPaths(
+          jwtUser.groups
+        );
+        const scopedUser: KeycloakUser = {
+          ...jwtUser,
+          groups: resolvedGroups,
+        };
+        const isAdmin = (jwtUser.roles || []).some(
+          (role) => role.toLowerCase() === 'admin'
+        );
+        const linkedRequests = await requestService.findRequestsByAttachment(
+          objectName
+        );
+        const isAuthorized =
+          (linkedRequests.length === 0 && isAdmin) ||
+          linkedRequests.some((item) => canViewRequest(scopedUser, item));
+
+        if (!isAuthorized) {
+          res.status(403).json({
+            success: false,
+            code: 'ATTACHMENT_FORBIDDEN',
+            message: 'Bạn không có quyền truy cập tệp đính kèm này.',
           });
           return;
         }

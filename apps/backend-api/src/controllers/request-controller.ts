@@ -15,6 +15,7 @@ import { notificationService } from '../services/notification-service.js';
 import {
   canReviewRequest,
   canViewRequest,
+  RequestAlreadyProcessedError,
   requestService,
 } from '../services/request-service.js';
 import {
@@ -23,7 +24,7 @@ import {
 } from '../services/workflow-service.js';
 import {
   signAttachmentUrl,
-  stripAttachmentSignature,
+  verifySignedAttachmentUrl,
 } from '../utils/attachment-signing.js';
 import { verifyAuditChain } from '../utils/audit-hash-chain.js';
 import {
@@ -126,17 +127,26 @@ export class RequestController {
         typeof attachment_url === 'string' ? attachment_url.trim() : '';
       let canonicalAttachmentUrl: string | undefined;
       if (rawAttachment) {
-        const normalized = stripAttachmentSignature(rawAttachment);
-        if (!normalized) {
+        const verification = verifySignedAttachmentUrl(rawAttachment);
+        if (!verification.valid) {
+          if (verification.reason === 'INVALID_URL') {
+            res.status(400).json({
+              success: false,
+              code: 'INVALID_ATTACHMENT_URL',
+              message:
+                'Đường dẫn tệp đính kèm không hợp lệ. Vui lòng tải tệp qua cổng tải lên của hệ thống.',
+            });
+            return;
+          }
           res.status(400).json({
             success: false,
-            code: 'INVALID_ATTACHMENT_URL',
+            code: 'INVALID_ATTACHMENT_SIGNATURE',
             message:
-              'Đường dẫn tệp đính kèm không hợp lệ. Vui lòng tải tệp qua cổng tải lên của hệ thống.',
+              'Chữ ký xác thực tệp đính kèm không hợp lệ hoặc đã hết hạn. Vui lòng tải lại tệp qua cổng tải lên của hệ thống.',
           });
           return;
         }
-        canonicalAttachmentUrl = normalized;
+        canonicalAttachmentUrl = verification.canonicalUrl;
       }
 
       // Kiểm tra quy tắc đính kèm động dựa trên cấu hình danh mục trong DB
@@ -532,12 +542,21 @@ export class RequestController {
         return;
       }
 
-      const isAdmin = user.roles.includes('admin');
+      const isAdmin = user.roles.some((r) => r.toLowerCase() === 'admin');
       if (existingRequest.status !== 'PENDING' && !isAdmin) {
         res.status(409).json({
           success: false,
           code: 'ALREADY_PROCESSED',
           message: 'Yêu cầu này đã được xử lý trước đó.',
+        });
+        return;
+      }
+
+      if (status === existingRequest.status) {
+        res.status(400).json({
+          success: false,
+          code: 'INVALID_STATUS_TRANSITION',
+          message: 'Trạng thái cập nhật phải khác trạng thái hiện tại của yêu cầu.',
         });
         return;
       }
@@ -553,14 +572,28 @@ export class RequestController {
         return;
       }
 
-      const updatedRequest = await requestService.updateRequestStatus({
-        id,
-        fromStatus: existingRequest.status,
-        toStatus: status,
-        reviewedBy: user.preferred_username,
-        reviewerRoles: user.roles,
-        reviewNote: cleanReviewNote || undefined,
-      });
+      let updatedRequest;
+      try {
+        updatedRequest = await requestService.updateRequestStatus({
+          id,
+          fromStatus: existingRequest.status,
+          toStatus: status,
+          reviewedBy: user.preferred_username,
+          reviewerRoles: user.roles,
+          reviewNote: cleanReviewNote || undefined,
+          requirePending: !isAdmin,
+        });
+      } catch (err) {
+        if (err instanceof RequestAlreadyProcessedError) {
+          res.status(409).json({
+            success: false,
+            code: 'ALREADY_PROCESSED',
+            message: err.message,
+          });
+          return;
+        }
+        throw err;
+      }
 
       const workflow = updatedRequest
         ? await workflowService.emitLifecycleEvent({

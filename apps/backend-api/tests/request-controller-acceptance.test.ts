@@ -103,6 +103,7 @@ vi.mock('../src/realtime/socket-server.js', () => ({
 
 import { createApp } from '../src/app.js';
 import { analyzeRequestWithRuleEngine } from '../src/services/ai-triage-service.js';
+import { RequestAlreadyProcessedError } from '../src/services/request-service.js';
 
 describe('SDLC Step 5 - Acceptance Criteria (Given/When/Then) & Vietnamese AI Suggestion Eval', () => {
   const app = createApp();
@@ -270,6 +271,37 @@ describe('SDLC Step 5 - Acceptance Criteria (Given/When/Then) & Vietnamese AI Su
 
     expect(conflictRes.status).toBe(409);
     expect(conflictRes.body.code).toBe('ALREADY_PROCESSED');
+  });
+
+  it('[P0.1 - Anti-Spam & Race Condition Guard] chặn PENDING -> PENDING (400 INVALID_STATUS_TRANSITION) và trả 409 nếu race condition xảy ra trong transaction', async () => {
+    currentMockUser = {
+      preferred_username: 'canbo',
+      roles: ['canbo'],
+      groups: ['CTSV'],
+    };
+    mockResolveUserGroupPaths.mockResolvedValue(['CTSV']);
+    mockGetRequestById.mockResolvedValue({
+      id: validUuid,
+      status: 'PENDING',
+      target_department: 'CTSV',
+      created_by: 'sinhvien',
+    });
+
+    const noopRes = await request(app)
+      .put(`/api/requests/${validUuid}/status`)
+      .send({ status: 'PENDING', review_note: 'Spam lại PENDING' });
+
+    expect(noopRes.status).toBe(400);
+    expect(noopRes.body.code).toBe('INVALID_STATUS_TRANSITION');
+    expect(mockUpdateRequestStatus).not.toHaveBeenCalled();
+
+    mockUpdateRequestStatus.mockRejectedValueOnce(new RequestAlreadyProcessedError());
+    const raceRes = await request(app)
+      .put(`/api/requests/${validUuid}/status`)
+      .send({ status: 'APPROVED', review_note: 'Duyệt đồng thời' });
+
+    expect(raceRes.status).toBe(409);
+    expect(raceRes.body.code).toBe('ALREADY_PROCESSED');
   });
 
   it('[Given/When/Then - Happy Path] Given dữ liệu hợp lệ, When POST /api/requests, Then tạo đơn 201 Created, gắn executionId Kestra và phát sự kiện realtime', async () => {
