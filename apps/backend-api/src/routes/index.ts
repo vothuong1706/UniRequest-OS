@@ -11,7 +11,12 @@ import { uploadRouter } from './upload-routes.js';
 import { pool } from '../config/database.js';
 import { checkBucketExists } from '../config/minio-client.js';
 import { config } from '../config/environment.js';
+import { getActiveSocketCount } from '../realtime/socket-server.js';
 import { workflowService } from '../services/workflow-service.js';
+import {
+  formatPrometheusMetrics,
+  getMetricsSnapshot,
+} from '../utils/observability.js';
 
 export const apiRouter = Router();
 
@@ -47,6 +52,28 @@ apiRouter.get('/health', async (_req, res) => {
       minio: minioStatus,
       workflow: workflowStatus,
     },
+  });
+});
+
+// Operational telemetry endpoint (không lộ PII hay bí mật, hỗ trợ cả JSON và Prometheus text)
+apiRouter.get('/metrics', (req, res) => {
+  const snapshot = getMetricsSnapshot(getActiveSocketCount());
+  res.setHeader('Cache-Control', 'no-store');
+  const wantsPrometheus =
+    req.query.format === 'prometheus' ||
+    (typeof req.headers.accept === 'string' &&
+      req.headers.accept.includes('text/plain') &&
+      !req.headers.accept.includes('application/json'));
+
+  if (wantsPrometheus) {
+    res.setHeader('Content-Type', 'text/plain; version=0.0.4; charset=utf-8');
+    res.status(200).send(formatPrometheusMetrics(snapshot));
+    return;
+  }
+
+  res.status(200).json({
+    success: true,
+    data: snapshot,
   });
 });
 

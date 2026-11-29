@@ -12,6 +12,27 @@ interface KeycloakGroupRepresentation {
 
 const CACHE_TTL_MS = 15_000;
 
+export function isStudentClassGroupPath(groupPath?: string | null): boolean {
+  const clean = (groupPath || '')
+    .trim()
+    .replace(/^\/+/, '')
+    .replace(/\/+$/, '');
+  if (!clean) return false;
+  const ascii = clean
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLowerCase();
+  const rootSegment = ascii.split('/')[0] || '';
+  return (
+    rootSegment === 'lop' ||
+    rootSegment === 'class' ||
+    rootSegment === 'sinhvien' ||
+    rootSegment === 'sinh vien'
+  );
+}
+
 /**
  * Rút tên nhãn ngắn của Lớp / Nhóm từ danh sách đường dẫn Group Keycloak.
  * Ví dụ: ["/Lớp/K11A1"] -> "K11A1", ["/Lớp/k11A2"] -> "k11A2", ["/CTSV"] -> "CTSV".
@@ -327,14 +348,15 @@ export class KeycloakGroupService {
    */
   async getDepartmentMemberEmails(departmentPath?: string | null): Promise<string[]> {
     const clean = (departmentPath || '').trim().replace(/^\/+/, '');
-    if (!clean) return [];
+    if (!clean || isStudentClassGroupPath(clean)) return [];
 
     try {
       const groups = await this.listGroups();
       const matched = groups.find(
         (g) =>
-          g.path.toLowerCase() === clean.toLowerCase() ||
-          g.name.toLowerCase() === clean.toLowerCase()
+          !isStudentClassGroupPath(g.path) &&
+          (g.path.toLowerCase() === clean.toLowerCase() ||
+            g.name.toLowerCase() === clean.toLowerCase())
       );
       if (!matched?.id) return [];
 

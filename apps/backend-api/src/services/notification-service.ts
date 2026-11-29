@@ -191,35 +191,49 @@ export class NotificationService {
     notificationId: string,
     username: string,
     isRead: boolean
-  ): Promise<void> {
-    await query(
+  ): Promise<boolean> {
+    const res = await query(
       `INSERT INTO notification_reads (notification_id, username, is_read, is_hidden, read_at)
-       VALUES ($1, $2, $3, FALSE, CURRENT_TIMESTAMP)
+       SELECT id, $2, $3, FALSE, CURRENT_TIMESTAMP
+       FROM notifications
+       WHERE id = $1
        ON CONFLICT (notification_id, username) DO UPDATE
        SET is_read = EXCLUDED.is_read,
-           read_at = CURRENT_TIMESTAMP;`,
+           read_at = CURRENT_TIMESTAMP
+       RETURNING notification_id;`,
       [notificationId, username, isRead]
     );
+    if (!res.rowCount) {
+      return false;
+    }
     emitToUser(username, 'notification:sync', {
       action: isRead ? 'READ' : 'UNREAD',
       notificationId,
     });
+    return true;
   }
 
-  async hideNotification(notificationId: string, username: string): Promise<void> {
-    await query(
+  async hideNotification(notificationId: string, username: string): Promise<boolean> {
+    const res = await query(
       `INSERT INTO notification_reads (notification_id, username, is_read, is_hidden, read_at)
-       VALUES ($1, $2, TRUE, TRUE, CURRENT_TIMESTAMP)
+       SELECT id, $2, TRUE, TRUE, CURRENT_TIMESTAMP
+       FROM notifications
+       WHERE id = $1
        ON CONFLICT (notification_id, username) DO UPDATE
        SET is_read = TRUE,
            is_hidden = TRUE,
-           read_at = CURRENT_TIMESTAMP;`,
+           read_at = CURRENT_TIMESTAMP
+       RETURNING notification_id;`,
       [notificationId, username]
     );
+    if (!res.rowCount) {
+      return false;
+    }
     emitToUser(username, 'notification:sync', {
       action: 'HIDE',
       notificationId,
     });
+    return true;
   }
 
   async markReadByRequest(

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { Toaster, toast } from 'sonner';
 import {
@@ -14,20 +14,55 @@ import {
   type KeycloakProfile,
 } from '@/auth/keycloak';
 import { AppShell } from '@/components/layout/app-shell';
+import { AppErrorBoundary } from '@/components/layout/error-boundary';
 import type { PageId } from '@/components/layout/nav-config';
 import { useTheme } from '@/components/theme/theme-context';
 import { ThemeProvider } from '@/components/theme/theme-provider';
 import { LoginScreen } from '@/features/auth/components/login-screen';
-import { AiAssistantView } from '@/features/assistant/components/ai-assistant-view';
-import { CategoriesView } from '@/features/categories/components/categories-view';
-import { DashboardView } from '@/features/dashboard/components/dashboard-view';
 import { NotificationCenter } from '@/features/notifications/components/notification-center';
 import { useRealtimeSocket } from '@/features/notifications/hooks/use-realtime-socket';
 import { useWebPush } from '@/features/notifications/hooks/use-web-push';
 import { ConfirmStatusDialog } from '@/features/requests/components/confirm-status-dialog';
-import { RequestDetailDialog } from '@/features/requests/components/request-detail-dialog';
-import { RequestFormView } from '@/features/requests/components/request-form-view';
-import { RequestListView } from '@/features/requests/components/request-list-view';
+
+const AiAssistantView = lazy(() =>
+  import('@/features/assistant/components/ai-assistant-view').then((m) => ({
+    default: m.AiAssistantView,
+  }))
+);
+const CategoriesView = lazy(() =>
+  import('@/features/categories/components/categories-view').then((m) => ({
+    default: m.CategoriesView,
+  }))
+);
+const DashboardView = lazy(() =>
+  import('@/features/dashboard/components/dashboard-view').then((m) => ({
+    default: m.DashboardView,
+  }))
+);
+const RequestDetailDialog = lazy(() =>
+  import('@/features/requests/components/request-detail-dialog').then((m) => ({
+    default: m.RequestDetailDialog,
+  }))
+);
+const RequestFormView = lazy(() =>
+  import('@/features/requests/components/request-form-view').then((m) => ({
+    default: m.RequestFormView,
+  }))
+);
+const RequestListView = lazy(() =>
+  import('@/features/requests/components/request-list-view').then((m) => ({
+    default: m.RequestListView,
+  }))
+);
+
+function ViewLoadingFallback() {
+  return (
+    <div className="text-muted-foreground flex min-h-[280px] items-center justify-center gap-2 text-sm">
+      <Loader2 className="h-4 w-4 animate-spin" />
+      <span>Đang tải phân hệ...</span>
+    </div>
+  );
+}
 import type {
   DepartmentGroupItem,
   NotificationItem,
@@ -577,111 +612,117 @@ function PortalWorkspace() {
             />
           }
         >
-          {activePage === 'dashboard' && (
-            <DashboardView
-              requests={requests.filter((r) =>
-                isStaff ? !r.hidden_by_receiver : !r.hidden_by_sender
-              )}
-              categories={categories}
-              departments={departments}
-              analytics={analytics}
-              loading={loadingRequests}
-              isStaff={isStaff}
-              userInfo={userInfo}
-              onRefresh={() => void loadWorkspaceData()}
-              onNavigate={handleNavigate}
-              onOpenFilteredList={handleOpenFilteredList}
-              onInspectRequest={handleInspectRequest}
-            />
-          )}
+          <Suspense fallback={<ViewLoadingFallback />}>
+            {activePage === 'dashboard' && (
+              <DashboardView
+                requests={requests.filter((r) =>
+                  isStaff ? !r.hidden_by_receiver : !r.hidden_by_sender
+                )}
+                categories={categories}
+                departments={departments}
+                analytics={analytics}
+                loading={loadingRequests}
+                isStaff={isStaff}
+                userInfo={userInfo}
+                onRefresh={() => void loadWorkspaceData()}
+                onNavigate={handleNavigate}
+                onOpenFilteredList={handleOpenFilteredList}
+                onInspectRequest={handleInspectRequest}
+              />
+            )}
 
-          {activePage === 'create' && (
-            <RequestFormView
-              categories={categories}
-              departments={departments}
-              loadingDepartments={loadingDepartments}
-              onRefreshDepartments={() => loadDepartments(true)}
-              isStaff={isStaff}
-              onCreated={handleCreated}
-            />
-          )}
+            {activePage === 'create' && (
+              <RequestFormView
+                categories={categories}
+                departments={departments}
+                loadingDepartments={loadingDepartments}
+                onRefreshDepartments={() => loadDepartments(true)}
+                isStaff={isStaff}
+                onCreated={handleCreated}
+              />
+            )}
 
-          {activePage === 'history' && (
-            <RequestListView
-              mode="history"
-              requests={requests}
-              categories={categories}
-              departments={departments}
-              loading={loadingRequests}
-              isStaff={isStaff}
-              currentUsername={currentUsername}
-              statusFilter={statusFilter}
-              onStatusFilterChange={setStatusFilter}
-              onRefresh={() => void loadWorkspaceData()}
-              onInspectRequest={handleInspectRequest}
-              onRequestStatusChange={(request, nextStatus) =>
-                setConfirmTarget({ request, nextStatus })
-              }
-              onDeleteRequests={(ids) => handleDeleteRequests(ids, 'history')}
-              onNavigate={handleNavigate}
-            />
-          )}
+            {activePage === 'history' && (
+              <RequestListView
+                mode="history"
+                requests={requests}
+                categories={categories}
+                departments={departments}
+                loading={loadingRequests}
+                isStaff={isStaff}
+                currentUsername={currentUsername}
+                statusFilter={statusFilter}
+                onStatusFilterChange={setStatusFilter}
+                onRefresh={() => void loadWorkspaceData()}
+                onInspectRequest={handleInspectRequest}
+                onRequestStatusChange={(request, nextStatus) =>
+                  setConfirmTarget({ request, nextStatus })
+                }
+                onDeleteRequests={(ids) => handleDeleteRequests(ids, 'history')}
+                onNavigate={handleNavigate}
+              />
+            )}
 
-          {activePage === 'assistant' && (
-            <AiAssistantView
-              isStaff={isStaff}
-              departments={departments}
-              onOpenRequest={(requestId) => void openRequestById(requestId)}
-              onNavigate={handleNavigate}
-            />
-          )}
+            {activePage === 'assistant' && (
+              <AiAssistantView
+                isStaff={isStaff}
+                departments={departments}
+                onOpenRequest={(requestId) => void openRequestById(requestId)}
+                onNavigate={handleNavigate}
+              />
+            )}
 
-          {activePage === 'manage' && isStaff && (
-            <RequestListView
-              mode="manage"
-              requests={requests}
-              categories={categories}
-              departments={departments}
-              loading={loadingRequests}
-              isStaff={isStaff}
-              currentUsername={currentUsername}
-              statusFilter={statusFilter}
-              onStatusFilterChange={setStatusFilter}
-              onRefresh={() => void loadWorkspaceData()}
-              onInspectRequest={handleInspectRequest}
-              onRequestStatusChange={(request, nextStatus) =>
-                setConfirmTarget({ request, nextStatus })
-              }
-              onDeleteRequests={(ids) => handleDeleteRequests(ids, 'manage')}
-              onNavigate={handleNavigate}
-            />
-          )}
+            {activePage === 'manage' && isStaff && (
+              <RequestListView
+                mode="manage"
+                requests={requests}
+                categories={categories}
+                departments={departments}
+                loading={loadingRequests}
+                isStaff={isStaff}
+                currentUsername={currentUsername}
+                statusFilter={statusFilter}
+                onStatusFilterChange={setStatusFilter}
+                onRefresh={() => void loadWorkspaceData()}
+                onInspectRequest={handleInspectRequest}
+                onRequestStatusChange={(request, nextStatus) =>
+                  setConfirmTarget({ request, nextStatus })
+                }
+                onDeleteRequests={(ids) => handleDeleteRequests(ids, 'manage')}
+                onNavigate={handleNavigate}
+              />
+            )}
 
-          {activePage === 'categories' && isStaff && (
-            <CategoriesView
-              categories={managedCategories}
-              departments={departments}
-              userRoles={userRoles}
-              userGroups={userGroups}
-              loading={loadingCategories}
-              onReload={loadCategories}
-            />
-          )}
+            {activePage === 'categories' && isStaff && (
+              <CategoriesView
+                categories={managedCategories}
+                departments={departments}
+                userRoles={userRoles}
+                userGroups={userGroups}
+                loading={loadingCategories}
+                onReload={loadCategories}
+              />
+            )}
+          </Suspense>
         </AppShell>
       )}
 
-      <RequestDetailDialog
-        request={inspectedRequest}
-        categories={categories}
-        departments={departments}
-        currentUsername={currentUsername}
-        incomingComment={latestComment}
-        canReview={isStaff}
-        onClose={() => setInspectedRequest(null)}
-        onRequestStatusChange={(request, nextStatus) =>
-          setConfirmTarget({ request, nextStatus })
-        }
-      />
+      {inspectedRequest && (
+        <Suspense fallback={null}>
+          <RequestDetailDialog
+            request={inspectedRequest}
+            categories={categories}
+            departments={departments}
+            currentUsername={currentUsername}
+            incomingComment={latestComment}
+            canReview={isStaff}
+            onClose={() => setInspectedRequest(null)}
+            onRequestStatusChange={(request, nextStatus) =>
+              setConfirmTarget({ request, nextStatus })
+            }
+          />
+        </Suspense>
+      )}
 
       <ConfirmStatusDialog
         key={
@@ -700,8 +741,10 @@ function PortalWorkspace() {
 
 export default function App() {
   return (
-    <ThemeProvider>
-      <PortalWorkspace />
-    </ThemeProvider>
+    <AppErrorBoundary>
+      <ThemeProvider>
+        <PortalWorkspace />
+      </ThemeProvider>
+    </AppErrorBoundary>
   );
 }

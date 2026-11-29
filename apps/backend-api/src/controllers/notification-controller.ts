@@ -52,7 +52,19 @@ export class NotificationController {
         return;
       }
 
-      await notificationService.setReadState(id, user.preferred_username, true);
+      const updated = await notificationService.setReadState(
+        id,
+        user.preferred_username,
+        true
+      );
+      if (!updated) {
+        res.status(404).json({
+          success: false,
+          code: 'NOTIFICATION_NOT_FOUND',
+          message: 'Không tìm thấy thông báo.',
+        });
+        return;
+      }
       res.status(200).json({ success: true });
     } catch (error) {
       next(error);
@@ -73,7 +85,19 @@ export class NotificationController {
         return;
       }
 
-      await notificationService.setReadState(id, user.preferred_username, false);
+      const updated = await notificationService.setReadState(
+        id,
+        user.preferred_username,
+        false
+      );
+      if (!updated) {
+        res.status(404).json({
+          success: false,
+          code: 'NOTIFICATION_NOT_FOUND',
+          message: 'Không tìm thấy thông báo.',
+        });
+        return;
+      }
       res.status(200).json({ success: true });
     } catch (error) {
       next(error);
@@ -94,7 +118,18 @@ export class NotificationController {
         return;
       }
 
-      await notificationService.hideNotification(id, user.preferred_username);
+      const updated = await notificationService.hideNotification(
+        id,
+        user.preferred_username
+      );
+      if (!updated) {
+        res.status(404).json({
+          success: false,
+          code: 'NOTIFICATION_NOT_FOUND',
+          message: 'Không tìm thấy thông báo.',
+        });
+        return;
+      }
       res.status(200).json({ success: true });
     } catch (error) {
       next(error);

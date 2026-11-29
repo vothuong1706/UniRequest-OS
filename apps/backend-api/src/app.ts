@@ -1,10 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
+import crypto from 'node:crypto';
 import express, { Express } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import { config } from './config/environment.js';
 import { apiRouter } from './routes/index.js';
 import { notFoundHandler, errorHandler } from './middlewares/error-middleware.js';
+import {
+  logStructuredHttpRequest,
+  recordHttpMetric,
+} from './utils/observability.js';
 
 const DEFAULT_ALLOWED_ORIGINS = [
   'http://localhost:3000',
@@ -52,17 +57,31 @@ export const createApp = (): Express => {
   app.use(express.json({ limit: '10mb' }));
   app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-  // Middleware ghi nhận request theo múi giờ +7 kèm X-Correlation-ID từ Kong
-  app.use((req, _res, next) => {
-    const localTime = new Date().toLocaleString('sv-SE', {
-      timeZone: config.timezone,
+  // Middleware JSON structured logging theo múi giờ +07:00 kèm X-Correlation-ID & bộ đếm metrics
+  app.use((req, res, next) => {
+    const startHr = process.hrtime.bigint();
+    const rawCorr = req.headers['x-correlation-id'];
+    const correlationId =
+      typeof rawCorr === 'string' && rawCorr.trim()
+        ? rawCorr.trim().slice(0, 128)
+        : crypto.randomUUID();
+    res.setHeader('X-Correlation-ID', correlationId);
+
+    // Gỡ query string (?exp=&sig=...) khỏi log đường dẫn để không làm lộ chữ ký HMAC vào stdout
+    const safePath = (req.originalUrl || req.url || '/').split('?')[0];
+
+    res.on('finish', () => {
+      const durationMs = Number(process.hrtime.bigint() - startHr) / 1_000_000;
+      recordHttpMetric(res.statusCode, durationMs);
+      logStructuredHttpRequest({
+        correlationId,
+        method: req.method,
+        path: safePath,
+        statusCode: res.statusCode,
+        durationMs,
+      });
     });
-    const correlationId = req.headers['x-correlation-id'];
-    const corrTag =
-      typeof correlationId === 'string' && correlationId.trim()
-        ? ` [corr=${correlationId.trim()}]`
-        : '';
-    console.log(`[${localTime} +07:00]${corrTag} ${req.method} ${req.originalUrl}`);
+
     next();
   });
 

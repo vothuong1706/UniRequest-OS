@@ -5,7 +5,7 @@ import { config } from './config/environment.js';
 import { checkDatabaseConnection, ensureTablesExist, pool } from './config/database.js';
 import { initMinioBucket } from './config/minio-client.js';
 import { getKeycloakPublicKey } from './middlewares/auth-middleware.js';
-import { initSocketServer } from './realtime/socket-server.js';
+import { closeSocketServer, initSocketServer } from './realtime/socket-server.js';
 import { keycloakGroupService } from './services/keycloak-group-service.js';
 import { requestService } from './services/request-service.js';
 import { seedDemoDataIfEmpty } from './utils/seed-demo-data.js';
@@ -63,14 +63,31 @@ const startServer = async () => {
   });
 
   // Xử lý dừng máy chủ an toàn (Graceful Shutdown)
+  let isShuttingDown = false;
   const shutdown = async (signal: string) => {
+    if (isShuttingDown) return;
+    isShuttingDown = true;
     console.log(`\n[Shutdown] Nhận tín hiệu ${signal}. Đang đóng các kết nối...`);
-    server.close(async () => {
+    const forceTimer = setTimeout(() => {
+      console.warn('[Shutdown] Hết thời gian chờ 10s, buộc thoát tiến trình.');
+      process.exit(1);
+    }, 10_000);
+    forceTimer.unref();
+
+    try {
+      await closeSocketServer();
+      console.log('[Shutdown] Socket.IO server đã đóng.');
+      await new Promise<void>((resolve) => {
+        server.close(() => resolve());
+      });
       console.log('[Shutdown] HTTP server đã đóng.');
       await pool.end();
       console.log('[Shutdown] Database connection pool đã đóng.');
       process.exit(0);
-    });
+    } catch (error) {
+      console.error('[Shutdown] Lỗi trong quá trình đóng dịch vụ:', error);
+      process.exit(1);
+    }
   };
 
   process.on('SIGTERM', () => shutdown('SIGTERM'));

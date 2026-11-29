@@ -101,6 +101,19 @@ export const initSocketServer = (httpServer: http.Server): SocketIOServer => {
   return io;
 };
 
+export const getActiveSocketCount = (): number => {
+  return ioInstance ? ioInstance.engine.clientsCount : 0;
+};
+
+export const closeSocketServer = async (): Promise<void> => {
+  if (!ioInstance) return;
+  const current = ioInstance;
+  ioInstance = null;
+  await new Promise<void>((resolve) => {
+    current.close(() => resolve());
+  });
+};
+
 export const emitToUser = (username: string, event: string, payload: unknown): void => {
   if (!ioInstance || !username) return;
   ioInstance.to(`user:${username}`).emit(event, payload);
