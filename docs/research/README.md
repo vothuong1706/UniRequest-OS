@@ -38,7 +38,7 @@ Chạy lệnh `make unit-test` sẽ thực thi toàn bộ **22 tệp kiểm th�
 
 | Tệp kiểm thử | Bước SDLC | Số bài test | Nội dung kiểm tra chính | Kết quả |
 | :--- | :---: | :---: | :--- | :---: |
-| `apps/backend-api/tests/sdlc-compliance-hygiene.test.ts` | Bước 1, 2, 3, 7 | **8** | Giấy phép `Apache-2.0`, `NOTICE`/`CHANGELOG`/`CONTRIBUTING`/`SECURITY`, SPDX 120 tệp, liên kết Markdown, `realm-export.json`, 3 Kestra flows, 7 bảng SQL cốt lõi, zero-hardcode `.env` & 12 ảnh | **8/8 PASS** |
+| `apps/backend-api/tests/sdlc-compliance-hygiene.test.ts` | Bước 1, 2, 3, 7 | **8** | Giấy phép `Apache-2.0`, `NOTICE`/`CHANGELOG`/`CONTRIBUTING`/`SECURITY`, SPDX 120 tệp, liên kết Markdown, `realm-export.json`, 3 Kestra flows, 7 bảng SQL cốt lõi, zero-hardcode `.env` & 14 ảnh | **8/8 PASS** |
 | `apps/backend-api/tests/seed-demo-data.test.ts` | Bước 3, 7 | **5** | Tệp dữ liệu mẫu ngoài `config/seed/demo-data.json` (15 danh mục, 18 yêu cầu 7 ngày, 2 đơn quá hạn SLA), `verifyAuditChain` hợp lệ 100% & idempotency | **5/5 PASS** |
 | `apps/backend-api/tests/attachment-signing.test.ts` | Bước 6 | **6** | Chữ ký HMAC ngắn hạn cho tệp MinIO Private, chặn hết hạn/giả mạo, chặn `401` thiếu chữ ký/JWT, chặn `403` BOLA/IDOR chéo sinh viên/phòng ban/tệp mồ côi & chặn Signing Oracle `400 INVALID_ATTACHMENT_SIGNATURE` | **6/6 PASS** |
 | `apps/backend-api/tests/request-transaction.test.ts` | Bước 4, 6 | **4** | Giao dịch ACID (`withTransaction`), rollback khi audit lỗi, khóa hàng `SELECT ... FOR UPDATE` chống race condition (`ALREADY_PROCESSED`) & bảo vệ chuỗi `SHA-256` | **4/4 PASS** |

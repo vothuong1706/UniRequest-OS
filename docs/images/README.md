@@ -1,6 +1,6 @@
 # Danh mục Hình ảnh, Sơ đồ & Ảnh chụp Thực tế (`docs/images/`)
 
-Toàn bộ tài nguyên hình ảnh, sơ đồ kiến trúc và 12 ảnh chụp màn hình trong thư mục này phục vụ minh họa cho dự án **UniRequest-OS: Nền tảng Quản lý Yêu cầu Đại học (Student Request Management)** và được phát hành kèm theo giấy phép **Apache License 2.0** cùng tệp [`NOTICE`](../../NOTICE) của kho mã nguồn.
+Toàn bộ tài nguyên hình ảnh, sơ đồ kiến trúc và 14 ảnh chụp màn hình trong thư mục này phục vụ minh họa cho dự án **UniRequest-OS: Nền tảng Quản lý Yêu cầu Đại học (Student Request Management)** và được phát hành kèm theo giấy phép **Apache License 2.0** cùng tệp [`NOTICE`](../../NOTICE) của kho mã nguồn.
 
 ## 1. Hình ảnh minh họa & Sơ đồ kiến trúc (có sử dụng công cụ AI hỗ trợ)
 
@@ -34,3 +34,5 @@ Toàn bộ ảnh trong `docs/images/screenshots/` là **ảnh chụp trực ti�
 | `KestraFlow.png` | Bảng điều khiển Kestra OSS (`unirequest.dxos`) hiển thị 3 workflows trạng thái `Success` |
 | `Docker_WSL_Remote.png` | Terminal WSL2 hiển thị 8 container đang chạy ổn định qua `make ps` |
 | `Makefile.png` | Tập lệnh tự động hóa DevOps trong `Makefile` |
+| `TroLyAI_v3.png` | Màn hình Trợ lý AI v3.0 tra cứu hồ sơ theo phân quyền và cảnh báo quá hạn SLA (`v1.0.1`) |
+| `ChiTiet_SHA256.png` | Cửa sổ chi tiết yêu cầu đã phê duyệt (`APPROVED`) kèm huy hiệu kiểm chứng `Chuỗi SHA-256 hợp lệ` và trao đổi 2 chiều (`v1.0.1`) |

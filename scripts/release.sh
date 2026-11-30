@@ -42,6 +42,7 @@ tar -czf "$ARCHIVE" \
   --exclude='./docs/TichHopDuAn.md' \
   --exclude='./docs/TongQuanDuAn.md' \
   --exclude='*.docx' \
+  --exclude='*.pptx' \
   --exclude='*.log' \
   .
 

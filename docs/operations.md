@@ -17,12 +17,17 @@ Tài liệu này hướng dẫn chi tiết cách cài đặt hệ thống từ m
 3. Lệnh `make build` sẽ tự động gọi `make env` (tạo tệp `.env` từ `.env.example` nếu chưa tồn tại), đóng gói image `backend` (`USER node` non-root) và `frontend`, khởi chạy 8 container dịch vụ cùng 3 container cấu hình ban đầu (`kong-migration`, `kong-init`, `kestra-init`), đồng thời **tự động nạp dữ liệu mẫu từ [`config/seed/demo-data.json`](../config/seed/demo-data.json)** nếu cơ sở dữ liệu trống (có thể chạy lại idempotent bất kỳ lúc nào qua `make seed`, hoặc tắt bằng `SEED_DEMO_DATA=false`).
 4. Trên Windows WSL2, người dùng có thể nhấp đúp chạy [`scripts/windows/Start_UniRequest.bat`](../scripts/windows/Start_UniRequest.bat) và dừng hệ thống bằng `Stop_UniRequest.bat`.
 
-### Mở demo công khai qua Internet HTTPS (`tunnel` & `caddy`)
-- **Chạy nhanh không cần tên miền riêng (Cloudflare Quick Tunnel):**
+### Mở demo công khai qua Internet HTTPS (`tunnel`, `ngrok` & `caddy`)
+- **Cách 1 - Không cần tên miền riêng (Cloudflare Quick Tunnel):**
   ```bash
   bash scripts/internet-demo.sh
   ```
   Script sẽ tạo đường hầm HTTPS công khai trỏ trực tiếp vào cổng `:3000`.
+- **Cách 2 - Qua ngrok HTTPS Tunnel (khi cần link ổn định hơn hoặc Cloudflare Quick Tunnel báo `429`):**
+  ```bash
+  ngrok config add-authtoken <NGROK_AUTHTOKEN_CUA_BAN>   # chỉ lưu cục bộ trên máy, cấm đưa lên Git
+  bash scripts/internet-demo.sh ngrok                   # tương đương: ngrok http 3000 (không ghi đè Host)
+  ```
 - **Chạy trên máy chủ VPS có tên miền riêng (Caddy Automatic HTTPS):**
   ```bash
   PUBLIC_DOMAIN=unirequest.domain.vn bash scripts/internet-demo.sh caddy
@@ -55,7 +60,7 @@ Cả 3 quy trình Kestra được nạp tự động qua script [`scripts/kestra
 
 | Hạng mục kiểm thử | Tệp kiểm thử & Phạm vi xác minh trong dự án | Lệnh chạy | Kết quả thực tế |
 | :--- | :--- | :--- | :--- |
-| Kiểm tra giấy phép nguồn mở, SPDX & cấu hình hạ tầng | `apps/backend-api/tests/sdlc-compliance-hygiene.test.ts` (8 bài test: `LICENSE`, `NOTICE`, `CHANGELOG`/`CONTRIBUTING`/`SECURITY`, SPDX 120 tệp, liên kết Markdown, `realm-export.json`, 3 Kestra flows, 7 bảng SQL cốt lõi, zero-hardcode `.env`, 12 ảnh) | `make unit-test` | **8/8 PASS** |
+| Kiểm tra giấy phép nguồn mở, SPDX & cấu hình hạ tầng | `apps/backend-api/tests/sdlc-compliance-hygiene.test.ts` (8 bài test: `LICENSE`, `NOTICE`, `CHANGELOG`/`CONTRIBUTING`/`SECURITY`, SPDX 120 tệp, liên kết Markdown, `realm-export.json`, 3 Kestra flows, 7 bảng SQL cốt lõi, zero-hardcode `.env`, 14 ảnh) | `make unit-test` | **8/8 PASS** |
 | Dữ liệu mẫu ngoài JSON & Chuỗi `SHA-256` | `apps/backend-api/tests/seed-demo-data.test.ts` (5 bài test: `config/seed/demo-data.json` 15 danh mục + 18 yêu cầu 7 ngày + 2 đơn quá hạn SLA, `verifyAuditChain` hợp lệ 100%, idempotency) | `make unit-test` | **5/5 PASS** |
 | Ký URL tệp HMAC, chống BOLA/IDOR & Anti-Signing-Oracle | `apps/backend-api/tests/attachment-signing.test.ts` (6 bài test: ký/xác minh HMAC, chặn hết hạn/tráo tên, chặn `401` thiếu chữ ký/JWT, chặn `403` BOLA chéo sinh viên/phòng ban/tệp mồ côi, chặn Signing Oracle `400 INVALID_ATTACHMENT_SIGNATURE`) | `make unit-test` | **6/6 PASS** |
 | Giao dịch ACID, khóa hàng `FOR UPDATE`, chống SSRF & Giám sát Lớp 7 | `request-transaction.test.ts` (`4`), `push-ssrf-guard.test.ts` (`4`), `health-and-jwt-hardening.test.ts` (`3`), `p1-hardening.test.ts` (`4`: `404` thông báo, lọc nhóm `Lớp/*`, security headers `nginx.conf`, `/api/metrics` JSON/Prometheus & che `?sig=` trong JSON log) | `make unit-test` | **15/15 PASS** |

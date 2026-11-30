@@ -1,3 +1,5 @@
+* [ ] 
+
 <p align="center">
   <img src="docs/images/logo-3d.png" width="96" alt="Logo UniRequest-OS" />
 </p>
@@ -29,17 +31,17 @@ Nhóm xây dựng **UniRequest-OS: Nền tảng Quản lý Yêu cầu Đại h�
 
 ### Ai dùng - Dùng cái gì - Dùng như thế nào?
 
-| Ai dùng? (Nhóm người dùng) | Dùng cái gì? (Phân hệ trên hệ thống) | Dùng như thế nào? (Thao tác thực tế) |
-| :--- | :--- | :--- |
-| **Sinh viên** (`sinhvien`) | **Cổng Sinh viên & Trợ lý AI** (`React 19 PWA` trên máy tính và điện thoại) | Đăng nhập SSO (`PKCE S256`) -> Chọn **Loại yêu cầu** để hệ thống tự điền & khóa đúng Phòng ban tiếp nhận (chống gửi nhầm ban) -> Đính kèm file minh chứng (kiểm tra chữ ký thật `Magic Bytes` trong RAM trước khi lưu MinIO Private) -> Hỏi **Trợ lý AI v3.0** tra thủ tục/thống kê đơn cá nhân -> Trao đổi bình luận 2 chiều (chỉ mở khi đơn đã `APPROVED` chống spam) & in phiếu xác nhận. |
+| Ai dùng? (Nhóm người dùng)                              | Dùng cái gì? (Phân hệ trên hệ thống)                                                        | Dùng như thế nào? (Thao tác thực tế)                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| :----------------------------------------------------------- | :-------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Sinh viên** (`sinhvien`)                          | **Cổng Sinh viên & Trợ lý AI** (`React 19 PWA` trên máy tính và điện thoại)      | Đăng nhập SSO (`PKCE S256`) -> Chọn **Loại yêu cầu** để hệ thống tự điền & khóa đúng Phòng ban tiếp nhận (chống gửi nhầm ban) -> Đính kèm file minh chứng (kiểm tra chữ ký thật `Magic Bytes` trong RAM trước khi lưu MinIO Private) -> Hỏi **Trợ lý AI v3.0** tra thủ tục/thống kê đơn cá nhân -> Trao đổi bình luận 2 chiều (chỉ mở khi đơn đã `APPROVED` chống spam) & in phiếu xác nhận.   |
 | **Cán bộ / Giảng viên** (`canbo`, `giangvien`) | **Cổng Điều hành Phòng ban** (`CTSV`, `KETOAN`, `Phòng Quản trị Thiết bị`...) | Nhận thông báo trực tiếp qua Socket.IO, Web Push VAPID và **Gmail SMTP** (cảnh báo đơn quá hạn SLA & **báo cáo cuối ngày riêng của Ban** không lộ dữ liệu Ban khác) -> Quản lý hàng đợi gọn 1 dòng, lọc/gom hồ sơ theo **Lớp / Nhóm người gửi** (`K11A1`, `k11A2`... đồng bộ từ Keycloak) -> Hỏi **Trợ lý AI v3.0** thống kê lớp/quá hạn SLA -> Phê duyệt/từ chối kèm chuỗi `SHA-256`. |
-| **Quản trị viên & Nhà trường** (`admin`) | **Keycloak Console, Kestra UI & Bảng thống kê `[D]`** | Thêm/sửa cây phòng ban, lớp & email cán bộ trên Keycloak (Portal tự đồng bộ không cần sửa code), giám sát 3 quy trình Kestra (`unirequest.dxos`), xem thống kê 7 ngày (`+07:00`), tải báo cáo CSV trên MinIO và nhận **Email tổng hợp toàn trường cuối ngày (17:30)** qua Gmail SMTP. |
+| **Quản trị viên & Nhà trường** (`admin`)       | **Keycloak Console, Kestra UI & Bảng thống kê `[D]`**                                    | Thêm/sửa cây phòng ban, lớp & email cán bộ trên Keycloak (Portal tự đồng bộ không cần sửa code), giám sát 3 quy trình Kestra (`unirequest.dxos`), xem thống kê 7 ngày (`+07:00`), tải báo cáo CSV trên MinIO và nhận **Email tổng hợp toàn trường cuối ngày (17:30)** qua Gmail SMTP.                                                                                                                                            |
 
 ---
 
 ## 2. Hướng dẫn chạy nhanh (Quick Start)
 
-- **Yêu cầu môi trường:** Docker Engine `24.0+`, Docker Compose `v2.20+`, GNU Make `4.0+`, RAM `>= 4 GB` *(khuyến nghị `6 GB`; mức tiêu thụ đo thực tế bằng `docker stats` đạt `~2.61 GiB` trên 8/8 container `(healthy)` đã tối ưu JVM Kestra `-Xmx1024m -XX:+UseG1GC`)*.
+* [ ] **Yêu cầu môi trường:** Docker Engine `24.0+`, Docker Compose `v2.20+`, GNU Make `4.0+`, RAM `>= 4 GB` *(khuyến nghị `6 GB`; mức tiêu thụ đo thực tế bằng `docker stats` đạt `~2.61 GiB` trên 8/8 container `(healthy)` đã tối ưu JVM Kestra `-Xmx1024m -XX:+UseG1GC`)*.
 
 ```bash
 git clone https://github.com/vothuong1706/UniRequest-OS.git
@@ -54,27 +56,72 @@ make unit-test && make test
   - **Ollama (tùy chọn):** Cài Ollama và chạy `ollama pull qwen2.5:3b` trên máy chủ (mặc định kết nối `OLLAMA_URL=http://host.docker.internal:11434`). Nếu máy chấm thi không có GPU/không bật Ollama, hệ thống tự động chuyển sang bộ xử lý tiếng Việt giữ dấu nội bộ (`< 5ms`), không lỗi.
   - **Gmail SMTP (tùy chọn):** Điền `SMTP_USER`, `SMTP_PASS` (Google App Password 16 ký tự) và `SMTP_ALERT_TO` trong `.env` rồi chạy `docker compose up -d backend`. Khi để trống `SMTP_PASS`, hệ thống tự bỏ qua gửi mail an toàn (`skipped: true`) để chạy offline hoàn toàn.
 
-> Trên Windows WSL2, có thể chạy trực tiếp tệp [`scripts/windows/Start_UniRequest.bat`](scripts/windows/Start_UniRequest.bat). Khi cần mở đường dẫn HTTPS công khai để dùng thử trên điện thoại, chạy `bash scripts/internet-demo.sh`.
+> Trên Windows WSL2, có thể chạy trực tiếp tệp [`scripts/windows/Start_UniRequest.bat`](scripts/windows/Start_UniRequest.bat).
+
+### Mở Public HTTPS để chia sẻ & dùng thử qua Internet (Nginx Same-Origin Proxy)
+
+Container `frontend` ([`apps/demo-app/nginx.conf`](apps/demo-app/nginx.conf), cổng `:3000`) đã đóng sẵn **Nginx Same-Origin Proxy** hợp nhất giao diện React, Keycloak (`/auth/*`), Kong/Backend (`/api/*`), Socket.IO (`/api/socket.io`) và MinIO (`/api/upload/files/*`) về chung 1 origin để trình duyệt chạy được Web Crypto PKCE `S256` qua HTTPS *(lưu ý: truy cập HTTP bằng IP LAN như `192.168.x.x:3000` sẽ bị trình duyệt chặn PKCE `S256`)*. Hỗ trợ đầy đủ cả **2 cách chia sẻ public từ máy cá nhân** và **2 cách triển khai trên VPS** (xem thêm tại [`docs/operations.md`](docs/operations.md#1-hướng-dẫn-cài-đặt-từ-máy-sạch--mở-demo-https-qua-internet)):
+
+1. **Cách 1 - Cloudflare Quick Tunnel (không cần tài khoản/domain):**
+
+   ```bash
+   bash scripts/internet-demo.sh
+   ```
+
+   Tự tạo đường dẫn `https://<random>.trycloudflare.com` trỏ thẳng về Nginx `http://localhost:3000`. *(Nếu server miễn phí `trycloudflare.com` báo `429` rate-limit, chuyển sang Cách 2 bên dưới).*
+2. **Cách 2 - ngrok HTTPS Tunnel (`ngrok http 3000`):**
+
+   - Cài đặt & nạp token cá nhân **trực tiếp trên máy trạm** *(cấm tuyệt đối đưa authtoken lên Git, `.env` hay tài liệu)*:
+     ```bash
+     ngrok config add-authtoken <NGROK_AUTHTOKEN_CUA_BAN>   # lưu ngoài repo ở cấu hình cá nhân
+     bash scripts/internet-demo.sh ngrok                   # hoặc chạy: ngrok http 3000
+     ```
+   - Giữ nguyên `Host` header mặc định *(không thêm `--host-header=rewrite`)* để Keycloak PKCE `S256` nhận đúng tên miền `https://*.ngrok-free.app`. Lần đầu mở trên trình duyệt lạ, bấm **Visit Site** 1 lần để qua màn hình chào bản miễn phí.
+3. **VPS có tên miền riêng (Caddy Automatic HTTPS trong Docker):**
+
+   ```bash
+   PUBLIC_DOMAIN=unirequest.domain.vn bash scripts/internet-demo.sh caddy
+   ```
+4. **VPS đã cài sẵn Nginx ở cổng `80/443` (Reverse Proxy về `:3000`):**
+
+   ```nginx
+   server {
+       listen 443 ssl http2;
+       server_name unirequest.domain.vn;
+       client_max_body_size 25m;
+
+       location / {
+           proxy_pass http://127.0.0.1:3000;
+           proxy_http_version 1.1;
+           proxy_set_header Host $host;
+           proxy_set_header X-Real-IP $remote_addr;
+           proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+           proxy_set_header X-Forwarded-Proto $scheme;
+           proxy_set_header Upgrade $http_upgrade;
+           proxy_set_header Connection "upgrade";
+       }
+   }
+   ```
 
 ### Tài khoản dùng thử (`config/keycloak/realm-export.json`)
 
-| Tài khoản | Mật khẩu | Vai trò | Nhóm trên Keycloak | Phạm vi truy cập dữ liệu |
-| :--- | :---: | :--- | :--- | :--- |
-| `sinhvien` | `Admin@123` | `sinhvien` | `/Lớp/K11A1` | Chỉ xem và quản lý các yêu cầu do chính mình gửi |
-| `sinhvien2` | `1234567` | `sinhvien` | `/Lớp/k11A2` | Tách biệt hoàn toàn dữ liệu với tài khoản `sinhvien` |
-| `canbo` | `123456` | `canbo` | `/CTSV` | Tiếp nhận, phản hồi và duyệt yêu cầu gửi về Ban `CTSV` |
-| `giangvien` | `123456` | `giangvien` | `/KETOAN` | Tiếp nhận, phản hồi và duyệt yêu cầu gửi về Ban `KETOAN` |
-| *Admin hệ thống* | *Khai báo trong `.env`* | `admin` | Keycloak Console | Quản trị toàn hệ thống qua Keycloak Console |
+| Tài khoản          |          Mật khẩu          | Vai trò      | Nhóm trên Keycloak | Phạm vi truy cập dữ liệu                                         |
+| :------------------- | :--------------------------: | :------------ | :------------------- | :------------------------------------------------------------------- |
+| `sinhvien`         |        `Admin@123`        | `sinhvien`  | `/Lớp/K11A1`      | Chỉ xem và quản lý các yêu cầu do chính mình gửi           |
+| `sinhvien2`        |         `123456`          | `sinhvien`  | `/Lớp/k11A2`      | Tách biệt hoàn toàn dữ liệu với tài khoản `sinhvien`      |
+| `canbo`            |          `123456`          | `canbo`     | `/CTSV`            | Tiếp nhận, phản hồi và duyệt yêu cầu gửi về Ban `CTSV`   |
+| `giangvien`        |          `123456`          | `giangvien` | `/KETOAN`          | Tiếp nhận, phản hồi và duyệt yêu cầu gửi về Ban `KETOAN` |
+| *Admin hệ thống* | *Khai báo trong `.env`* | `admin`     | Keycloak Console     | Quản trị toàn hệ thống qua Keycloak Console                     |
 
 ### Địa chỉ truy cập các dịch vụ
 
-| Dịch vụ | Địa chỉ truy cập | Ghi chú |
-| :--- | :--- | :--- |
-| **UniRequest Portal (Giao diện chính)** | <http://localhost:3000> | Cổng giao diện cho người dùng (Nginx tự chuyển tiếp `/api` và `/auth`) |
-| **Kestra Workflow Engine UI** | <http://localhost:8085> | `KESTRA_BASIC_AUTH_USER` / `KESTRA_BASIC_AUTH_PASSWORD` trong `.env` |
-| **Keycloak Admin Console** | <http://localhost:8080> | `KC_ADMIN_USER` / `KC_ADMIN_PASSWORD` trong `.env` |
-| **MinIO S3 Console** | <http://localhost:9001> | `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD` trong `.env` |
-| **Kong API Gateway (Health Check)** | <http://localhost:8000/api/health> | Kong chỉ chuyển tiếp `/api/*` và `/auth/*` *(đường dẫn gốc `/` không mở giao diện)* |
+| Dịch vụ                                       | Địa chỉ truy cập                                                | Ghi chú                                                                                                |
+| :---------------------------------------------- | :------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------ |
+| **UniRequest Portal (Giao diện chính)** | [http://localhost:3000](http://localhost:3000)                       | Cổng giao diện cho người dùng (Nginx tự chuyển tiếp `/api` và `/auth`)                     |
+| **Kestra Workflow Engine UI**             | [http://localhost:8085](http://localhost:8085)                       | `KESTRA_BASIC_AUTH_USER` / `KESTRA_BASIC_AUTH_PASSWORD` trong `.env`                              |
+| **Keycloak Admin Console**                | [http://localhost:8080](http://localhost:8080)                       | `KC_ADMIN_USER` / `KC_ADMIN_PASSWORD` trong `.env`                                                |
+| **MinIO S3 Console**                      | [http://localhost:9001](http://localhost:9001)                       | `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD` trong `.env`                                            |
+| **Kong API Gateway (Health Check)**       | [http://localhost:8000/api/health](http://localhost:8000/api/health) | Kong chỉ chuyển tiếp `/api/*` và `/auth/*` *(đường dẫn gốc `/` không mở giao diện)* |
 
 ---
 
@@ -88,26 +135,26 @@ Hệ thống được nhóm chia thành **3 tầng rõ ràng**:
 
 ![Sơ đồ kiến trúc 3 tầng của UniRequest-OS](docs/images/architecture-animated.svg)
 
-> Xem thêm: [Báo cáo hoàn thiện NAU_OverFlow (.docx)](docs/du-thi/NAU_OverFlow_Bao_Cao_Hoan_Thien.docx) · [Hướng dẫn đọc tài liệu](docs/README.md) · [Hồ sơ dự thi OLP PMNM 2026](docs/du-thi/README.md) · [Quá trình nghiên cứu & kiểm thử 7 bước SDLC](docs/research/README.md) · [Thiết kế kiến trúc & Cơ sở dữ liệu](docs/architecture.md) · [Bộ sơ đồ UML 2.x](docs/uml.md) · [Hướng dẫn vận hành & kết quả kiểm thử](docs/operations.md) · [Hỏi - Đáp kỹ thuật](docs/hoi-dap-hoi-dong.md).
+> Xem thêm: [Báo cáo hoàn thiện NAU_OverFlow (.docx)](docs/du-thi/NAU_OverFlow_Bao_Cao_Hoan_Thien.docx) · [Hướng dẫn đọc tài liệu](docs/README.md) · [Hồ sơ dự thi OLP PMNM 2026](docs/du-thi/README.md) · [Quá trình nghiên cứu &amp; kiểm thử 7 bước SDLC](docs/research/README.md) · [Thiết kế kiến trúc &amp; Cơ sở dữ liệu](docs/architecture.md) · [Bộ sơ đồ UML 2.x](docs/uml.md) · [Hướng dẫn vận hành &amp; kết quả kiểm thử](docs/operations.md) · [Hỏi - Đáp kỹ thuật](docs/hoi-dap-hoi-dong.md).
 
-| Nhóm chức năng | Công nghệ sử dụng | Giấy phép OSI | Vai trò trong dự án |
-| :--- | :--- | :---: | :--- |
-| Đăng nhập & Phân nhóm `[H]` | **Keycloak** `26.0` | `Apache-2.0` | Xác thực OIDC PKCE `S256`, cấp token JWT `RS256`, quản lý cây Group phòng ban |
-| Cổng API & Reverse Proxy | **Kong OSS** `3.7.1` + Nginx + Caddy | `Apache-2.0`, `BSD` | Chuyển tiếp `/api`, `/auth`, Socket.IO, giới hạn tần suất gọi API & hỗ trợ HTTPS |
-| Điều phối quy trình `[P]` | **Kestra OSS** `v2.0.11` (`unirequest.dxos`) + **Nodemailer** | **`Apache-2.0`**, `MIT-0` | Chạy 3 quy trình YAML: tiếp nhận đơn mới, quét cảnh báo quá hạn SLA (chuông Web + Gmail SMTP) và báo cáo CSV cuối ngày kèm **Gmail 2 cấp** (riêng từng Ban + Ban Giám hiệu) |
-| Cơ sở dữ liệu `[D]` | **PostgreSQL** `16-alpine` | `PostgreSQL` | Lưu **7 bảng tác nghiệp cốt lõi** + 1 bảng `request_embeddings` dự phòng hạ tầng RAG `v1.1` (13 SQL migrations `01..13`), giao dịch ACID + khóa hàng `FOR UPDATE`, cột `sender_group` đồng bộ lớp từ Keycloak, xóa đơn độc lập 2 phía và nối mã băm `SHA-256` cho lịch sử xử lý |
-| Lưu trữ file `[D]` | **MinIO S3** (`pgsty/silo:RELEASE.2026-11-12T00-00-00Z`) + **`@aws-sdk/client-s3`** | `AGPL-3.0-or-later`, `Apache-2.0` | Lưu trữ file minh chứng ở bucket Private kèm chữ ký HMAC ngắn hạn + kiểm soát BOLA/IDOR *(chạy container tách biệt qua S3 HTTP nên không xung đột `Apache-2.0`; `npm audit --omit=dev` đạt **0 lỗ hổng**)* |
-| Trợ lý AI `[I]` | **Ollama** (`qwen2.5:3b` Enum Router) + Hybrid Catalog | `MIT` | Trang **Trợ lý AI v3.0** tra cứu hồ sơ & hướng dẫn thủ tục theo RBAC, phản hồi `~352ms`, cấu hình ngoài [`config/ai/assistant-config.json`](config/ai/assistant-config.json) |
-| Giao diện & Máy chủ API | **React 19 PWA**, Node.js `20`, Express | `MIT` | Giao diện Sáng/Tối, hỗ trợ cài đặt PWA, cập nhật trực tiếp qua Socket.IO & Web Push VAPID |
+| Nhóm chức năng                  | Công nghệ sử dụng                                                                               |            Giấy phép OSI            | Vai trò trong dự án                                                                                                                                                                                                                                                                                                               |
+| :--------------------------------- | :-------------------------------------------------------------------------------------------------- | :-----------------------------------: | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Đăng nhập & Phân nhóm `[H]` | **Keycloak** `26.0`                                                                         |            `Apache-2.0`            | Xác thực OIDC PKCE `S256`, cấp token JWT `RS256`, quản lý cây Group phòng ban                                                                                                                                                                                                                                             |
+| Cổng API & Reverse Proxy          | **Kong OSS** `3.7.1` + Nginx + Caddy                                                        |        `Apache-2.0`, `BSD`        | Chuyển tiếp `/api`, `/auth`, Socket.IO, giới hạn tần suất gọi API & hỗ trợ HTTPS                                                                                                                                                                                                                                        |
+| Điều phối quy trình `[P]`    | **Kestra OSS** `v2.0.11` (`unirequest.dxos`) + **Nodemailer**                       |  **`Apache-2.0`**, `MIT-0`  | Chạy 3 quy trình YAML: tiếp nhận đơn mới, quét cảnh báo quá hạn SLA (chuông Web + Gmail SMTP) và báo cáo CSV cuối ngày kèm **Gmail 2 cấp** (riêng từng Ban + Ban Giám hiệu)                                                                                                                            |
+| Cơ sở dữ liệu `[D]`          | **PostgreSQL** `16-alpine`                                                                  |            `PostgreSQL`            | Lưu **7 bảng tác nghiệp cốt lõi** + 1 bảng `request_embeddings` dự phòng hạ tầng RAG `v1.1` (13 SQL migrations `01..13`), giao dịch ACID + khóa hàng `FOR UPDATE`, cột `sender_group` đồng bộ lớp từ Keycloak, xóa đơn độc lập 2 phía và nối mã băm `SHA-256` cho lịch sử xử lý |
+| Lưu trữ file `[D]`             | **MinIO S3** (`pgsty/silo:RELEASE.2026-11-12T00-00-00Z`) + **`@aws-sdk/client-s3`** | `AGPL-3.0-or-later`, `Apache-2.0` | Lưu trữ file minh chứng ở bucket Private kèm chữ ký HMAC ngắn hạn + kiểm soát BOLA/IDOR *(chạy container tách biệt qua S3 HTTP nên không xung đột `Apache-2.0`; `npm audit --omit=dev` đạt **0 lỗ hổng**)*                                                                                         |
+| Trợ lý AI `[I]`                | **Ollama** (`qwen2.5:3b` Enum Router) + Hybrid Catalog                                      |                `MIT`                | Trang **Trợ lý AI v3.0** tra cứu hồ sơ & hướng dẫn thủ tục theo RBAC, phản hồi `~352ms`, cấu hình ngoài [`config/ai/assistant-config.json`](config/ai/assistant-config.json)                                                                                                                                 |
+| Giao diện & Máy chủ API         | **React 19 PWA**, Node.js `20`, Express                                                     |                `MIT`                | Giao diện Sáng/Tối, hỗ trợ cài đặt PWA, cập nhật trực tiếp qua Socket.IO & Web Push VAPID                                                                                                                                                                                                                                |
 
 ### Cách nhóm áp dụng các nguyên tắc thiết kế nguồn mở
 
-| Nguyên tắc thiết kế | Cách nhóm thực hiện trong dự án | Tệp mã nguồn & cấu hình |
-| :--- | :--- | :--- |
-| **1. Kết nối các phần mềm nguồn mở chuẩn** | Sử dụng image chính thức của `Keycloak`, `Kong`, `Kestra`, `PostgreSQL`, `MinIO` và cấu hình qua script tự động. | [`docker-compose.yml`](docker-compose.yml), [`kong-setup.sh`](kong-setup.sh), [`config/kestra/flows/`](config/kestra/flows) |
-| **2. Tách phần hạ tầng lõi khỏi giao diện** | Tầng hạ tầng không gắn chặt vào giao diện; ứng dụng Cổng Quản lý Yêu cầu giao tiếp hoàn toàn qua `/api` và `/auth`. | [`docs/architecture.md`](docs/architecture.md), [`apps/demo-app/nginx.conf`](apps/demo-app/nginx.conf) |
-| **3. Liên kết mạch lạc `H -> P -> D -> I`** | Từ tài khoản và nhóm Keycloak `[H]` → định tuyến về đúng phòng ban & chạy quy trình Kestra `[P]` → lưu CSDL có mã băm `SHA-256` & kiểm tra file `[D]` → gợi ý phân loại bằng AI `[I]`. | [`request-service.ts`](apps/backend-api/src/services/request-service.ts), [`audit-hash-chain.ts`](apps/backend-api/src/utils/audit-hash-chain.ts), [`ai-triage-service.ts`](apps/backend-api/src/services/ai-triage-service.ts) |
-| **4. Tuân thủ 100% giấy phép chuẩn OSI** | Chọn **Kestra OSS (`Apache-2.0`)** thay cho n8n (*Sustainable Use License*); giao tiếp với MinIO qua giao thức S3 HTTP độc lập. | [`LICENSE`](LICENSE), [`NOTICE`](NOTICE), [`sdlc-compliance-hygiene.test.ts`](apps/backend-api/tests/sdlc-compliance-hygiene.test.ts) |
+| Nguyên tắc thiết kế                                  | Cách nhóm thực hiện trong dự án                                                                                                                                                                                       | Tệp mã nguồn & cấu hình                                                                                                                                                                                                       |
+| :------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1. Kết nối các phần mềm nguồn mở chuẩn** | Sử dụng image chính thức của `Keycloak`, `Kong`, `Kestra`, `PostgreSQL`, `MinIO` và cấu hình qua script tự động.                                                                                       | [`docker-compose.yml`](docker-compose.yml), [`kong-setup.sh`](kong-setup.sh), [`config/kestra/flows/`](config/kestra/flows)                                                                                                     |
+| **2. Tách phần hạ tầng lõi khỏi giao diện** | Tầng hạ tầng không gắn chặt vào giao diện; ứng dụng Cổng Quản lý Yêu cầu giao tiếp hoàn toàn qua `/api` và `/auth`.                                                                                  | [`docs/architecture.md`](docs/architecture.md), [`apps/demo-app/nginx.conf`](apps/demo-app/nginx.conf)                                                                                                                           |
+| **3. Liên kết mạch lạc `H -> P -> D -> I`**  | Từ tài khoản và nhóm Keycloak `[H]` → định tuyến về đúng phòng ban & chạy quy trình Kestra `[P]` → lưu CSDL có mã băm `SHA-256` & kiểm tra file `[D]` → gợi ý phân loại bằng AI `[I]`. | [`request-service.ts`](apps/backend-api/src/services/request-service.ts), [`audit-hash-chain.ts`](apps/backend-api/src/utils/audit-hash-chain.ts), [`ai-triage-service.ts`](apps/backend-api/src/services/ai-triage-service.ts) |
+| **4. Tuân thủ 100% giấy phép chuẩn OSI**      | Chọn **Kestra OSS (`Apache-2.0`)** thay cho n8n (*Sustainable Use License*); giao tiếp với MinIO qua giao thức S3 HTTP độc lập.                                                                            | [`LICENSE`](LICENSE), [`NOTICE`](NOTICE), [`sdlc-compliance-hygiene.test.ts`](apps/backend-api/tests/sdlc-compliance-hygiene.test.ts)                                                                                           |
 
 ---
 
@@ -124,21 +171,21 @@ Hệ thống được nhóm chia thành **3 tầng rõ ràng**:
 
 ## 5. Hình ảnh giao diện thực tế & Kết quả kiểm thử
 
-Toàn bộ ảnh dưới đây được nhóm chụp trực tiếp khi chạy hệ thống trên Docker/WSL2 và truy cập từ điện thoại qua kết nối HTTPS (xem danh sách đầy đủ 12 ảnh tại [`docs/images/README.md`](docs/images/README.md)):
+Toàn bộ ảnh dưới đây được nhóm chụp trực tiếp khi chạy hệ thống `v1.0.1` trên Docker/WSL2 và truy cập từ điện thoại qua kết nối HTTPS (xem danh sách đầy đủ 14 ảnh tại [`docs/images/README.md`](docs/images/README.md)):
 
-| Tạo yêu cầu & Gợi ý phân loại AI `[I]` | Cổng Giảng viên/Cán bộ (`KETOAN`) | Quản lý 3 quy trình tự động trên Kestra | Dùng thử trên điện thoại qua HTTPS |
-| :---: | :---: | :---: | :---: |
-| [![Tạo yêu cầu AI](docs/images/screenshots/TaoYeuCau.png)](docs/images/screenshots/TaoYeuCau.png) | [![Cổng KETOAN](docs/images/screenshots/CongGiangVien_KETOAN.png)](docs/images/screenshots/CongGiangVien_KETOAN.png) | [![Kestra Flows](docs/images/screenshots/KestraFlow.png)](docs/images/screenshots/KestraFlow.png) | [![Demo qua HTTPS](docs/images/screenshots/DemoQuaNginx.png)](docs/images/screenshots/DemoQuaNginx.png) |
+|                                     Tạo yêu cầu & khóa Phòng ban                                     |                                  Trợ lý AI v3.0 & cảnh báo SLA                                  |                                  Bảng gọn 1 dòng & gom theo Lớp (`CTSV`)                                  |                                        Chi tiết duyệt & chuỗi `SHA-256`                                        |
+| :--------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------: |
+| [![Tạo yêu cầu khóa Ban](docs/images/screenshots/TaoYeuCau.png)](docs/images/screenshots/TaoYeuCau.png) | [![Trợ lý AI v3.0](docs/images/screenshots/TroLyAI_v3.png)](docs/images/screenshots/TroLyAI_v3.png) | [![Quản lý CTSV gom theo Lớp](docs/images/screenshots/CTSV_Group.png)](docs/images/screenshots/CTSV_Group.png) | [![Chi tiết đơn SHA-256](docs/images/screenshots/ChiTiet_SHA256.png)](docs/images/screenshots/ChiTiet_SHA256.png) |
 
-| Lệnh kiểm tra | Nội dung kiểm thử trong dự án | Kết quả chạy thực tế |
-| :--- | :--- | :--- |
-| `make unit-test` | Chạy Vitest + Supertest kiểm tra phân quyền, giao dịch ACID `FOR UPDATE`, dữ liệu đầu vào, Trợ lý AI v3.0, khóa Trao đổi chống spam, Gmail SMTP 2 cấp, chống BOLA/Signing Oracle, chống SSRF Web Push, bảo mật OWASP, tệp `Magic Bytes`, chữ ký HMAC S3, `/api/metrics` & JSON log, Nginx headers, dữ liệu mẫu, giao diện bảng & mã băm `SHA-256` | Backend `114/114` + Frontend `12/12` (**126/126 bài test PASS**) |
-| `make lint` | Kiểm tra kiểu dữ liệu TypeScript `tsc`, ESLint, Prettier, đóng gói giao diện Vite PWA, cấu hình Docker Compose, tệp JSON Keycloak, Seed Data & AI Config | **Đạt 100%** |
-| `make test` | Kiểm thử tích hợp 7 bước trên 8/8 container `(healthy)` (Kong, OIDC, Health `200`/`503`, chặn 401 khi thiếu JWT/chữ ký tệp, chặn 403 `/api/internal/*` từ Nginx/Kong, MinIO, PWA, Socket.IO, 3 Kestra flows) | **7/7 bước PASS** |
-| `npm audit --omit=dev` | Kiểm tra lỗ hổng chuỗi cung ứng production cho cả Backend (`@aws-sdk/client-s3`) và Frontend (tích hợp trong CI GitHub Actions) | **0 vulnerabilities (Backend & Frontend)** |
-| `eval-ai.js` | Đánh giá trực tiếp Trợ lý AI v3.0 trên dữ liệu thật PostgreSQL + Keycloak + Ollama `qwen2.5:3b` (đơn lượt, đa lượt 3 bước, không dấu, chống Prompt Injection) | **34/34 PASS (100%), TB `352ms`** |
-| `make seed` | Nạp dữ liệu mẫu idempotent từ tệp ngoài [`config/seed/demo-data.json`](config/seed/demo-data.json) (15 danh mục, 18 yêu cầu rải 7 ngày, chuỗi `SHA-256` hợp lệ 100%) | **18/18 chuỗi SHA-256 hợp lệ** |
-| `make backup` / `make restore` | Sao lưu đủ 3 CSDL (`postgres`, `kestra`, `kong`) + MinIO kèm tệp đối chiếu mã băm `SHA256SUMS` và kiểm tra khôi phục (`MODE=apply` khi khôi phục thật) | **Khôi phục toàn vẹn 100%** |
+| Lệnh kiểm tra                    | Nội dung kiểm thử trong dự án                                                                                                                                                                                                                                                                                                                                                       | Kết quả chạy thực tế                                                   |
+| :--------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------- |
+| `make unit-test`                 | Chạy Vitest + Supertest kiểm tra phân quyền, giao dịch ACID `FOR UPDATE`, dữ liệu đầu vào, Trợ lý AI v3.0, khóa Trao đổi chống spam, Gmail SMTP 2 cấp, chống BOLA/Signing Oracle, chống SSRF Web Push, bảo mật OWASP, tệp `Magic Bytes`, chữ ký HMAC S3, `/api/metrics` & JSON log, Nginx headers, dữ liệu mẫu, giao diện bảng & mã băm `SHA-256` | Backend `114/114` + Frontend `12/12` (**126/126 bài test PASS**) |
+| `make lint`                      | Kiểm tra kiểu dữ liệu TypeScript `tsc`, ESLint, Prettier, đóng gói giao diện Vite PWA, cấu hình Docker Compose, tệp JSON Keycloak, Seed Data & AI Config                                                                                                                                                                                                                    | **Đạt 100%**                                                        |
+| `make test`                      | Kiểm thử tích hợp 7 bước trên 8/8 container `(healthy)` (Kong, OIDC, Health `200`/`503`, chặn 401 khi thiếu JWT/chữ ký tệp, chặn 403 `/api/internal/*` từ Nginx/Kong, MinIO, PWA, Socket.IO, 3 Kestra flows)                                                                                                                                                       | **7/7 bước PASS**                                                   |
+| `npm audit --omit=dev`           | Kiểm tra lỗ hổng chuỗi cung ứng production cho cả Backend (`@aws-sdk/client-s3`) và Frontend (tích hợp trong CI GitHub Actions)                                                                                                                                                                                                                                               | **0 vulnerabilities (Backend & Frontend)**                            |
+| `eval-ai.js`                     | Đánh giá trực tiếp Trợ lý AI v3.0 trên dữ liệu thật PostgreSQL + Keycloak + Ollama `qwen2.5:3b` (đơn lượt, đa lượt 3 bước, không dấu, chống Prompt Injection)                                                                                                                                                                                                   | **34/34 PASS (100%), TB `352ms`**                                   |
+| `make seed`                      | Nạp dữ liệu mẫu idempotent từ tệp ngoài [`config/seed/demo-data.json`](config/seed/demo-data.json) (15 danh mục, 18 yêu cầu rải 7 ngày, chuỗi `SHA-256` hợp lệ 100%)                                                                                                                                                                                                   | **18/18 chuỗi SHA-256 hợp lệ**                                     |
+| `make backup` / `make restore` | Sao lưu đủ 3 CSDL (`postgres`, `kestra`, `kong`) + MinIO kèm tệp đối chiếu mã băm `SHA256SUMS` và kiểm tra khôi phục (`MODE=apply` khi khôi phục thật)                                                                                                                                                                                                        | **Khôi phục toàn vẹn 100%**                                       |
 
 ---
 

@@ -3,6 +3,7 @@
 **/.env
 .env.local
 .env.*.local
+ngrok.yml
 !.env.example
 !**/.env.example
 
@@ -41,6 +42,7 @@ docs/*.md
 BAOCAO/
 *.docx
 !docs/du-thi/NAU_OverFlow_Bao_Cao_Hoan_Thien.docx
+*.pptx
 /images/
 /agency-agents/
 .agents/

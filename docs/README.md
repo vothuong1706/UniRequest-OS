@@ -23,8 +23,8 @@ Thư mục `docs/` tổng hợp toàn bộ tài liệu kỹ thuật của nhóm 
 | **Kiến trúc 3 tầng & 4 nhóm chức năng `H-P-D-I`** | [`architecture.md`](architecture.md), [`uml.md`](uml.md), [`docs/images/architecture.png`](images/architecture.png) | Kiểm tra `docs/images/*.svg` trong [CI](../.github/workflows/ci.yml) |
 | **Quy trình nghiên cứu 7 bước SDLC & 126 bài test** | [`research/README.md`](research/README.md), [`operations.md`](operations.md), [`scripts/test-e2e.sh`](../scripts/test-e2e.sh) | `make unit-test` (`126/126`), `make lint`, `make test` (`7/7`) |
 | **Chạy thử qua Internet HTTPS & Sao lưu** | [`operations.md`](operations.md#1-hướng-dẫn-cài-đặt-từ-máy-sạch--mở-demo-https-qua-internet), [`scripts/internet-demo.sh`](../scripts/internet-demo.sh) | `bash scripts/internet-demo.sh`, `make backup && make restore` |
-| **Hỏi - Đáp kỹ thuật với Hội đồng** | [`hoi-dap-hoi-dong.md`](hoi-dap-hoi-dong.md), [`du-thi/hoi-dap-hoi-dong.md`](du-thi/hoi-dap-hoi-dong.md) | 10 câu hỏi kỹ thuật kèm đường dẫn tới mã nguồn & bài test |
-| **Danh mục hình ảnh & Minh bạch AI** | [`images/README.md`](images/README.md), [`NOTICE`](../NOTICE) | Danh sách 12 ảnh chụp giao diện thực tế & phần có dùng công cụ AI |
+| **Hỏi - Đáp kỹ thuật với Hội đồng** | [`hoi-dap-hoi-dong.md`](hoi-dap-hoi-dong.md), [`du-thi/hoi-dap-hoi-dong.md`](du-thi/hoi-dap-hoi-dong.md) | 18 câu hỏi kỹ thuật & phản biện chuyên sâu kèm đường dẫn mã nguồn & bài test |
+| **Danh mục hình ảnh & Minh bạch AI** | [`images/README.md`](images/README.md), [`NOTICE`](../NOTICE) | Danh sách 14 ảnh chụp giao diện thực tế & phần có dùng công cụ AI |
 
 ## 3. Các lệnh tự kiểm tra hệ thống
 
@@ -42,8 +42,8 @@ make unit-test
 make build && make test
 ```
 
-## 4. Các giới hạn hiện tại của phiên bản `v1.0.0`
+## 4. Các giới hạn hiện tại của phiên bản `v1.0.1`
 
 - **Các cổng dịch vụ trong môi trường phát triển & chấm thi:** Trong [`docker-compose.yml`](../docker-compose.yml), các cổng nội bộ/quản trị (`4000`, `5432`, `8001`, `9000`) được gắn chặt về `127.0.0.1`, trong khi các cổng giao diện demo cục bộ (`3000`, `8000`, `8080`, `8085`, `9001`) mở để Ban Giám khảo tiện kiểm tra. Khi đưa ra môi trường Internet qua profile `caddy` (`80/443`) hoặc Cloudflare Tunnel, toàn bộ truy cập chỉ đi qua cổng giao diện `:3000`.
 - **Nạp dữ liệu mẫu của Keycloak:** Dịch vụ `keycloak` chạy cờ `--import-realm` khi cơ sở dữ liệu khởi tạo lần đầu. Nếu chỉnh sửa tệp [`realm-export.json`](../config/keycloak/realm-export.json) về sau, cần cập nhật qua giao diện Keycloak Admin Console hoặc chạy `make clean && make build`.
-- **Các tính năng thuộc hướng phát triển tiếp theo:** Kho dữ liệu báo cáo nhiều năm học (`Redpanda/Iceberg`), tra cứu văn bản quy chế bằng `Qdrant RAG` và bắt buộc xác thực hai lớp `MFA WebAuthn/TOTP` được nhóm đề xuất trong phần Hướng phát triển của [`README.md`](../README.md#6-hướng-phát-triển-tiếp-theo), chưa bật mặc định trong bản `v1.0.0` để hệ thống chạy nhẹ trên máy cấu hình từ `4 GB` RAM.
+- **Các tính năng thuộc hướng phát triển tiếp theo:** Kho dữ liệu báo cáo nhiều năm học (`Redpanda/Iceberg`), tra cứu văn bản quy chế bằng `Qdrant RAG` và bắt buộc xác thực hai lớp `MFA WebAuthn/TOTP` được nhóm đề xuất trong phần Hướng phát triển của [`README.md`](../README.md#6-hướng-phát-triển-tiếp-theo), chưa bật mặc định trong bản `v1.0.1` để hệ thống chạy nhẹ trên máy cấu hình từ `4 GB` RAM.
