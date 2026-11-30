@@ -1,4 +1,3 @@
-* [ ] 
 
 <p align="center">
   <img src="docs/images/logo-3d.png" width="96" alt="Logo UniRequest-OS" />
@@ -108,7 +107,7 @@ Container `frontend` ([`apps/demo-app/nginx.conf`](apps/demo-app/nginx.conf), c�
 | Tài khoản          |          Mật khẩu          | Vai trò      | Nhóm trên Keycloak | Phạm vi truy cập dữ liệu                                         |
 | :------------------- | :--------------------------: | :------------ | :------------------- | :------------------------------------------------------------------- |
 | `sinhvien`         |        `Admin@123`        | `sinhvien`  | `/Lớp/K11A1`      | Chỉ xem và quản lý các yêu cầu do chính mình gửi           |
-| `sinhvien2`        |         `123456`          | `sinhvien`  | `/Lớp/k11A2`      | Tách biệt hoàn toàn dữ liệu với tài khoản `sinhvien`      |
+| `sinhvien2`        |          `123456`          | `sinhvien`  | `/Lớp/k11A2`      | Tách biệt hoàn toàn dữ liệu với tài khoản `sinhvien`      |
 | `canbo`            |          `123456`          | `canbo`     | `/CTSV`            | Tiếp nhận, phản hồi và duyệt yêu cầu gửi về Ban `CTSV`   |
 | `giangvien`        |          `123456`          | `giangvien` | `/KETOAN`          | Tiếp nhận, phản hồi và duyệt yêu cầu gửi về Ban `KETOAN` |
 | *Admin hệ thống* | *Khai báo trong `.env`* | `admin`     | Keycloak Console     | Quản trị toàn hệ thống qua Keycloak Console                     |
