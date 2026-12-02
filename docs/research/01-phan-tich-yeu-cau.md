@@ -60,4 +60,4 @@ Tại trường đại học, sinh viên và giảng viên thường xuyên cầ
 | **5** | Cán bộ từ chối đơn phải ghi rõ lý do | Cán bộ thuộc phòng ban phụ trách mở đơn đang ở trạng thái `PENDING` | Gửi `PUT /api/requests/:id/status` sang `REJECTED` nhưng `review_note` dưới 5 ký tự | Trả về HTTP `400 Bad Request` kèm mã lỗi `REJECT_REASON_REQUIRED` |
 | **6** | Chặn truy cập chéo phòng ban | Cán bộ thuộc nhóm `/CTSV` đã đăng nhập | Gọi API xem, duyệt hoặc xóa một yêu cầu được gửi cho phòng `/KETOAN` | Trả về HTTP `403 Forbidden`, không cho phép đọc hoặc thay đổi dữ liệu của phòng ban khác |
 
-> Bước tiếp theo: [Bước 2 - Thiết kế kiến trúc 3 tầng & CSDL 7 bảng](02-thiet-ke-kien-truc.md).
+> Bước tiếp theo: [Bước 2 - Thiết kế kiến trúc 3 tầng & CSDL (7 bảng tác nghiệp + 1 bảng dự phòng RAG)](02-thiet-ke-kien-truc.md).

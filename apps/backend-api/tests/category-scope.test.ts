@@ -57,10 +57,13 @@ describe('Department-Scoped Category Service', () => {
     expect(mockQuery).toHaveBeenCalledTimes(2);
   });
 
-  it('cho phép cán bộ xóa nhiều danh mục thuộc đúng phòng ban mình', async () => {
+  it('cho phép cán bộ xóa nhiều danh mục thuộc đúng phòng ban mình khi chưa có yêu cầu tham chiếu', async () => {
     mockQuery
       .mockResolvedValueOnce({
-        rows: [{ id: catId, department: 'KETOAN' }],
+        rows: [{ id: catId, code: 'KETOAN_TMP', department: 'KETOAN' }],
+      })
+      .mockResolvedValueOnce({
+        rows: [],
       })
       .mockResolvedValueOnce({
         rows: [{ id: catId }],
@@ -73,6 +76,30 @@ describe('Department-Scoped Category Service', () => {
     });
 
     expect(res).toEqual({ deletedIds: [catId], forbidden: false });
-    expect(String(mockQuery.mock.calls[1][0])).toContain('DELETE FROM request_categories');
+    expect(String(mockQuery.mock.calls[1][0])).toContain('FROM requests');
+    expect(String(mockQuery.mock.calls[2][0])).toContain('DELETE FROM request_categories');
+  });
+
+  it('chặn xóa cứng danh mục đã có yêu cầu tham chiếu và trả về inUseCodes để hướng dẫn dùng thao tác Ẩn', async () => {
+    mockQuery
+      .mockResolvedValueOnce({
+        rows: [{ id: catId, code: 'KETOAN_HOC_PHI', department: 'KETOAN' }],
+      })
+      .mockResolvedValueOnce({
+        rows: [{ code: 'KETOAN_HOC_PHI' }],
+      });
+
+    const res = await categoryService.deleteMany([catId], {
+      preferred_username: 'cb_ketoan',
+      roles: ['canbo'],
+      groups: ['KETOAN'],
+    });
+
+    expect(res).toEqual({
+      deletedIds: [],
+      forbidden: false,
+      inUseCodes: ['KETOAN_HOC_PHI'],
+    });
+    expect(mockQuery).toHaveBeenCalledTimes(2);
   });
 });

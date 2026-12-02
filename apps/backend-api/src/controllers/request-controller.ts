@@ -107,6 +107,19 @@ export class RequestController {
       const categoryCode = (rawCategory || 'OTHER').trim().toUpperCase();
       const matchedCategory = await categoryService.getByCode(categoryCode);
 
+      if (
+        categoryCode !== 'OTHER' &&
+        matchedCategory &&
+        matchedCategory.is_active === false
+      ) {
+        res.status(400).json({
+          success: false,
+          code: 'CATEGORY_INACTIVE',
+          message: `Loại yêu cầu "${matchedCategory.name}" hiện đang tạm ẩn và không tiếp nhận hồ sơ mới.`,
+        });
+        return;
+      }
+
       const priority = (
         rawPriority
           ? rawPriority.toUpperCase()

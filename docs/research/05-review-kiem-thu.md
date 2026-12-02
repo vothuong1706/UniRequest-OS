@@ -19,18 +19,18 @@ Nhóm thiết lập lệnh `make lint` trong [`Makefile`](../../Makefile) để 
 
 Nhóm sử dụng `Supertest` kết hợp `Vitest` để kiểm thử trực tiếp các tuyến HTTP REST API của Backend:
 
-1. **Kiểm thử nghiệm thu `RequestController` ([`request-controller-acceptance.test.ts`](../../apps/backend-api/tests/request-controller-acceptance.test.ts) - `8/8` bài test PASS):**
-   - Kiểm tra đầy đủ các trường hợp từ chối dữ liệu đầu vào không hợp lệ: `TITLE_TOO_SHORT`, `INVALID_PRIORITY`, `EVIDENCE_REQUIRED`, `URGENT_REASON_REQUIRED`, `INVALID_TARGET_DEPARTMENT`, `REJECT_REASON_REQUIRED` (`400 Bad Request`) và `ALREADY_PROCESSED` (`409 Conflict`).
+1. **Kiểm thử nghiệm thu `RequestController` ([`request-controller-acceptance.test.ts`](../../apps/backend-api/tests/request-controller-acceptance.test.ts) - `11/11` bài test PASS):**
+   - Kiểm tra đầy đủ các trường hợp từ chối dữ liệu đầu vào không hợp lệ: `TITLE_TOO_SHORT`, `INVALID_PRIORITY`, `EVIDENCE_REQUIRED`, `URGENT_REASON_REQUIRED`, `INVALID_TARGET_DEPARTMENT`, `CATEGORY_DEPARTMENT_MISMATCH`, `CATEGORY_INACTIVE`, `REJECT_REASON_REQUIRED` (`400 Bad Request`) và `ALREADY_PROCESSED` (`409 Conflict`).
    - Kiểm tra luồng tạo yêu cầu hợp lệ (`201 Created`): lưu yêu cầu vào CSDL, gắn mã thực thi `workflow_execution_id` trả về từ Kestra và phát sự kiện Socket.IO tới phòng ban tiếp nhận.
-2. **Kiểm thử tích hợp Callback Kestra cảnh báo SLA ([`internal-kestra-routes.test.ts`](../../apps/backend-api/tests/internal-kestra-routes.test.ts) - `5/5` bài test PASS):**
-   - Kiểm tra endpoint `POST /api/internal/kestra/sla-alert`: từ chối với HTTP `401` khi thiếu hoặc sai khóa nội bộ `x-kestra-key`.
+2. **Kiểm thử tích hợp Callback Kestra cảnh báo SLA & Báo cáo cuối ngày ([`internal-kestra-routes.test.ts`](../../apps/backend-api/tests/internal-kestra-routes.test.ts) - `6/6` bài test PASS):**
+   - Kiểm tra endpoint `POST /api/internal/kestra/sla-alert` và `/daily-report-notify`: từ chối với HTTP `401` khi thiếu hoặc sai khóa nội bộ `x-kestra-key`.
    - Kiểm tra cơ chế tránh gửi cảnh báo lặp lại: nếu đơn quá hạn đã được ghi nhận `SLA_WARNING` gần đây trong `request_audit_logs`, API trả về `skipped: true` để không làm phiền cán bộ bằng nhiều thông báo trùng nhau.
 
 ---
 
 ## 3. Đánh giá Module Gợi ý Phân tuyến AI `[I]` trên Bộ Câu Mẫu Tiếng Việt
 
-Module `AiTriageService` ([`ai-triage-service.ts`](../../apps/backend-api/src/services/ai-triage-service.ts)) được kiểm thử qua hai tệp [`ai-triage.test.ts`](../../apps/backend-api/tests/ai-triage.test.ts) (`6/6` PASS) và [`request-controller-acceptance.test.ts`](../../apps/backend-api/tests/request-controller-acceptance.test.ts) trên **bộ câu mẫu tiếng Việt để kiểm thử gợi ý của AI** gồm 5 nhóm phòng ban đại học (cả câu tiếng Việt có dấu và câu gõ không dấu):
+Module `AiTriageService` ([`ai-triage-service.ts`](../../apps/backend-api/src/services/ai-triage-service.ts)) được kiểm thử qua hai tệp [`ai-triage.test.ts`](../../apps/backend-api/tests/ai-triage.test.ts) (`7/7` PASS) và [`request-controller-acceptance.test.ts`](../../apps/backend-api/tests/request-controller-acceptance.test.ts) trên **bộ câu mẫu tiếng Việt để kiểm thử gợi ý của AI** gồm 5 nhóm phòng ban đại học (cả câu tiếng Việt có dấu và câu gõ không dấu):
 
 | Nhóm phòng ban | Câu mẫu tiếng Việt đưa vào kiểm thử | Phòng ban & Danh mục AI gợi ý | Mức ưu tiên gợi ý | Kết quả |
 | :--- | :--- | :--- | :---: | :---: |

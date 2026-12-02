@@ -19,9 +19,9 @@ Thư mục `docs/du-thi/` tổng hợp các tài liệu phục vụ cuộc thi *
 
 - **Trang chủ dự án & Hướng dẫn chạy nhanh:** [`README.md`](../../README.md)
 - **Tổng quan hệ thống tài liệu:** [`docs/README.md`](../README.md)
-- **Quy trình nghiên cứu & phát triển 7 bước SDLC (`126/126` bài test):** [`docs/research/README.md`](../research/README.md)
+- **Quy trình nghiên cứu & phát triển 7 bước SDLC (`128/128` bài test):** [`docs/research/README.md`](../research/README.md)
   - [Bước 1: Phân tích yêu cầu bài toán đại học](../research/01-phan-tich-yeu-cau.md)
-  - [Bước 2: Thiết kế kiến trúc 3 tầng & CSDL 7 bảng](../research/02-thiet-ke-kien-truc.md)
+  - [Bước 2: Thiết kế kiến trúc 3 tầng & CSDL (7 bảng tác nghiệp + 1 bảng dự phòng RAG)](../research/02-thiet-ke-kien-truc.md)
   - [Bước 3: Lập trình từng module & Giao diện người dùng](../research/03-lap-trinh-tung-module.md)
   - [Bước 4: Kiểm thử đơn vị (Unit Test)](../research/04-unit-test.md)
   - [Bước 5: Rà soát mã nguồn & Kiểm thử tích hợp](../research/05-review-kiem-thu.md)

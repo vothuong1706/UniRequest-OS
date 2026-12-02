@@ -19,11 +19,13 @@ const DEFAULT_ALLOWED_ORIGINS = [
 ];
 
 const TRYCLOUDFLARE_ORIGIN_REGEX = /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/i;
+const NGROK_ORIGIN_REGEX = /^https:\/\/[a-z0-9-]+\.ngrok-free\.(?:app|dev)$/i;
 
 export function isAllowedCorsOrigin(origin?: string): boolean {
   if (!origin) return true;
   if (DEFAULT_ALLOWED_ORIGINS.includes(origin)) return true;
   if (TRYCLOUDFLARE_ORIGIN_REGEX.test(origin)) return true;
+  if (NGROK_ORIGIN_REGEX.test(origin)) return true;
   if (config.security.corsAllowedOrigins.includes(origin)) return true;
   return false;
 }

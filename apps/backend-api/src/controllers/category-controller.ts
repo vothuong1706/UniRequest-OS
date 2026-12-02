@@ -313,7 +313,7 @@ export class CategoryController {
       const resolvedGroups = await keycloakGroupService.resolveUserGroupPaths(
         user.groups
       );
-      const { deletedIds, forbidden } = await categoryService.deleteMany(ids, {
+      const { deletedIds, forbidden, inUseCodes } = await categoryService.deleteMany(ids, {
         ...user,
         groups: resolvedGroups,
       });
@@ -322,6 +322,17 @@ export class CategoryController {
         res.status(403).json({
           success: false,
           message: 'Bạn không có quyền xóa danh mục của ban khác.',
+        });
+        return;
+      }
+
+      if (inUseCodes && inUseCodes.length > 0) {
+        res.status(409).json({
+          success: false,
+          code: 'CATEGORY_IN_USE',
+          in_use_codes: inUseCodes,
+          message:
+            'Không thể xóa cứng danh mục đã có yêu cầu tham chiếu. Vui lòng dùng thao tác "Ẩn" để ngừng tiếp nhận đơn mới mà vẫn bảo toàn lịch sử.',
         });
         return;
       }

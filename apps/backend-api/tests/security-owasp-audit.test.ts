@@ -277,7 +277,10 @@ describe('SDLC Layer 6 - OWASP Top 10 Security & AI Safety Audit', () => {
 
     expect(isAllowedCorsOrigin('http://localhost:3000')).toBe(true);
     expect(isAllowedCorsOrigin('https://demo-2026.trycloudflare.com')).toBe(true);
+    expect(isAllowedCorsOrigin('https://demo-2026.ngrok-free.app')).toBe(true);
+    expect(isAllowedCorsOrigin('https://demo-2026.ngrok-free.dev')).toBe(true);
     expect(isAllowedCorsOrigin('https://evil.example.com')).toBe(false);
     expect(isAllowedCorsOrigin('https://trycloudflare.com.evil.com')).toBe(false);
+    expect(isAllowedCorsOrigin('https://ngrok-free.app.evil.com')).toBe(false);
   });
 });

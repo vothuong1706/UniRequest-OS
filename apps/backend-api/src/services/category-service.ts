@@ -180,16 +180,16 @@ export class CategoryService {
   async deleteMany(
     ids: string[],
     user: Pick<KeycloakUser, 'preferred_username' | 'roles' | 'groups'>
-  ): Promise<{ deletedIds: string[]; forbidden: boolean }> {
+  ): Promise<{ deletedIds: string[]; forbidden: boolean; inUseCodes?: string[] }> {
     if (ids.length === 0) {
       return { deletedIds: [], forbidden: false };
     }
 
     const existingRes = await query(
-      `SELECT id, department FROM request_categories WHERE id = ANY($1::uuid[]);`,
+      `SELECT id, code, department FROM request_categories WHERE id = ANY($1::uuid[]);`,
       [ids]
     );
-    const rows = existingRes.rows as Array<{ id: string; department: string }>;
+    const rows = existingRes.rows as Array<{ id: string; code: string; department: string }>;
     if (rows.length === 0) {
       return { deletedIds: [], forbidden: false };
     }
@@ -202,6 +202,24 @@ export class CategoryService {
     for (const row of rows) {
       if (!canReviewRequest(user, { target_department: row.department })) {
         return { deletedIds: [], forbidden: true };
+      }
+    }
+
+    const categoryCodes = rows.map((r) => r.code).filter(Boolean);
+    if (categoryCodes.length > 0) {
+      const inUseRes = await query(
+        `SELECT DISTINCT UPPER(category) AS code
+         FROM requests
+         WHERE UPPER(category) = ANY($1::text[]);`,
+        [categoryCodes.map((c) => c.toUpperCase())]
+      );
+      const inUseCodes = (inUseRes.rows as Array<{ code: string }>).map((r) => r.code);
+      if (inUseCodes.length > 0) {
+        return {
+          deletedIds: [],
+          forbidden: false,
+          inUseCodes,
+        };
       }
     }
 

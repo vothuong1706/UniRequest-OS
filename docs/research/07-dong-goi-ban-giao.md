@@ -47,7 +47,7 @@ Script [`scripts/test-e2e.sh`](../../scripts/test-e2e.sh) kiểm tra thực tế
 ## 4. Danh mục Sản phẩm Bàn giao (`v1.0.0`)
 
 - [x] **Mã nguồn ứng dụng & cấu hình hạ tầng:** `apps/backend-api`, `apps/demo-app`, `config/` (gồm `config/seed/demo-data.json`), `scripts/`, `docker-compose.yml`, `Makefile`, `.env.example`.
-- [x] **Bộ 126 bài kiểm thử tự động (`22` tệp test):** Chạy qua `make unit-test` đạt **`126/126` PASS (100%)** (cùng `34/34` Live AI Eval PASS trên dữ liệu thật và `0 vulnerabilities` trên `npm audit --omit=dev`), kèm `make seed` idempotent (**18/18** chuỗi `SHA-256` hợp lệ).
+- [x] **Bộ 128 bài kiểm thử tự động (`22` tệp test):** Chạy qua `make unit-test` đạt **`128/128` PASS (100%)** (cùng `34/34` Live AI Eval PASS trên bộ kịch bản thử nghiệm và `0 vulnerabilities` trên `npm audit --omit=dev --audit-level=high`), kèm `make seed` idempotent (**18/18** chuỗi `SHA-256` hợp lệ).
 - [x] **Hệ thống tài liệu kỹ thuật & hồ sơ dự thi:**
   - Trang chủ & Quản trị FOSS: [`README.md`](../../README.md), [`LICENSE`](../../LICENSE), [`NOTICE`](../../NOTICE), [`CHANGELOG.md`](../../CHANGELOG.md), [`CONTRIBUTING.md`](../../CONTRIBUTING.md), [`SECURITY.md`](../../SECURITY.md)
   - Tài liệu hệ thống: [`docs/README.md`](../README.md), [`docs/architecture.md`](../architecture.md), [`docs/operations.md`](../operations.md), [`docs/uml.md`](../uml.md), [`docs/hoi-dap-hoi-dong.md`](../hoi-dap-hoi-dong.md), [`docs/images/README.md`](../images/README.md)

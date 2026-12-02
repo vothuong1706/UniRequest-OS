@@ -441,4 +441,25 @@ describe('SDLC Step 5 - Acceptance Criteria (Given/When/Then) & Vietnamese AI Su
       (performance.now() - start) / (goldenDataset.length * rounds);
     expect(avgLatencyMs).toBeLessThan(5);
   });
+
+  it('[Category Lifecycle Guard] chặn tạo yêu cầu mới vào danh mục đang tạm ẩn (is_active = false) với HTTP 400 CATEGORY_INACTIVE', async () => {
+    mockGetCategoryByCode.mockResolvedValueOnce({
+      code: 'CTSV_OLD_FORM',
+      name: 'Biểu mẫu cũ đã ngừng dùng',
+      department: 'CTSV',
+      requires_evidence: false,
+      is_active: false,
+    });
+
+    const res = await request(app).post('/api/requests').send({
+      title: 'Gửi thử yêu cầu vào danh mục đã ẩn',
+      description: 'Nội dung mô tả chi tiết trên 15 ký tự để kiểm tra khóa danh mục ẩn.',
+      category: 'CTSV_OLD_FORM',
+      target_department: 'CTSV',
+    });
+
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe('CATEGORY_INACTIVE');
+    expect(mockCreateRequest).not.toHaveBeenCalled();
+  });
 });

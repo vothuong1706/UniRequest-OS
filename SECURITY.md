@@ -55,6 +55,7 @@ Hãy gửi báo cáo qua một trong hai kênh sau:
 ## 4. Danh sách Kiểm tra trước khi Triển khai Production
 
 - [ ] Đổi toàn bộ mật khẩu `change_me_*` và `KESTRA_WEBHOOK_KEY` trong `.env`.
+- [ ] Đổi mật khẩu mặc định của các tài khoản demo trong Keycloak (bật `passwordPolicy` + `temporary: true` / MFA) và đặt `SEED_DEMO_DATA=false` để không tự nạp dữ liệu mẫu vào CSDL production trống.
 - [ ] Sinh cặp khóa VAPID mới bằng `npx web-push generate-vapid-keys`.
 - [ ] Thu hẹp `CORS_ALLOWED_ORIGINS` và `redirectUris` trong Keycloak về đúng tên miền HTTPS chính thức của nhà trường.
 - [ ] Bật TLS (Caddy profile `internet` hoặc Reverse Proxy HTTPS của trường) và cấu hình `make backup` định kỳ.

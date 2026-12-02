@@ -88,7 +88,9 @@
         "http://localhost:5173/*",
         "http://127.0.0.1:3000/*",
         "http://127.0.0.1:5173/*",
-        "https://*.trycloudflare.com/*"
+        "https://*.trycloudflare.com/*",
+        "https://*.ngrok-free.app/*",
+        "https://*.ngrok-free.dev/*"
       ],
       "webOrigins": [
         "http://localhost:3000",
@@ -96,11 +98,13 @@
         "http://127.0.0.1:3000",
         "http://127.0.0.1:5173",
         "https://*.trycloudflare.com",
+        "https://*.ngrok-free.app",
+        "https://*.ngrok-free.dev",
         "+"
       ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "http://localhost:3000/*##http://localhost:5173/*##http://127.0.0.1:3000/*##http://127.0.0.1:5173/*##https://*.trycloudflare.com/*"
+        "post.logout.redirect.uris": "http://localhost:3000/*##http://localhost:5173/*##http://127.0.0.1:3000/*##http://127.0.0.1:5173/*##https://*.trycloudflare.com/*##https://*.ngrok-free.app/*##https://*.ngrok-free.dev/*"
       },
       "protocolMappers": [
         {
